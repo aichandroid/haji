@@ -26,8 +26,8 @@ import java.util.Locale
 class HomeViewModel(
     private val guideRepository: HajjGuideRepository,
     private val checklistRepository: ChecklistRepository,
-    private val calendarEngine: HijriCalendarEngine = HijriCalendarEngine,
-    private val currentDateProvider: () -> LocalDate = { LocalDate.now(HijriCalendarEngine.SAUDI_ZONE) }
+    private val calendarEngine: HijriCalendarEngine = HijriCalendarEngine(),
+    private val currentDateProvider: () -> LocalDate = { LocalDate.now(java.time.ZoneId.of("Asia/Riyadh")) }
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -75,7 +75,7 @@ class HomeViewModel(
      * Mengatur penyesuaian manual tanggal Hijriah (-3 s.d. +3 hari).
      */
     fun setManualOffset(offsetDays: Int) {
-        currentOffsetDays = calendarEngine.clampOffset(offsetDays)
+        currentOffsetDays = offsetDays.coerceIn(HijriCalendarEngine.MIN_OFFSET_DAYS, HijriCalendarEngine.MAX_OFFSET_DAYS)
         refreshDateAndProgress()
     }
 
@@ -107,6 +107,7 @@ class HomeViewModel(
         _uiState.update {
             it.copy(
                 isLoading = false,
+                allDays = allDays,
                 hijriDate = hijriDate,
                 hijriDateFormatted = hijriDate.formattedDate,
                 gregorianDateFormatted = gregorianFormatted,
@@ -117,7 +118,8 @@ class HomeViewModel(
                 progressPercentage = progressPercent,
                 appliedOffsetDays = currentOffsetDays,
                 isOfflineReady = true,
-                errorMessage = null
+                errorMessage = null,
+                completedStepIds = completedStepIds
             )
         }
     }

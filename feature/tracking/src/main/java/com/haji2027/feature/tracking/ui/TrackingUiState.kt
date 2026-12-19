@@ -1,5 +1,7 @@
 package com.haji2027.feature.tracking.ui
 
+import com.haji2027.core.model.UserLocation
+
 /**
  * Tab navigasi layar fitur pelacakan keluarga.
  */
@@ -7,7 +9,9 @@ enum class TrackingTab {
     MAIN,
     SHARE_QR,
     SCAN_QR,
-    CONSENT_LIST
+    CONSENT_LIST,
+    TRACKED_FAMILY,
+    FAMILY_COMPASS
 }
 
 /**
@@ -51,6 +55,24 @@ data class TrackerConsentItem(
 )
 
 /**
+ * Data anggota keluarga yang sedang dilacak oleh jemaah (Target Pelacakan).
+ * Dilengkapi dengan nama lokasi hasil Reverse Geocoding di dalam aplikasi
+ * dan koordinat untuk navigasi Google Maps (Opsi A).
+ */
+data class TrackedPersonItem(
+    val targetUserId: String,
+    val name: String,
+    val relationship: String,
+    val latitude: Double,
+    val longitude: Double,
+    val locationName: String? = null,
+    val isGeocoding: Boolean = false,
+    val lastUpdatedEpochMs: Long = System.currentTimeMillis(),
+    val distanceMeters: Float? = null,
+    val accuracyMeters: Float = 5.0f
+)
+
+/**
  * State utama antarmuka fitur pelacakan keluarga Haji 2027.
  */
 data class TrackingUiState(
@@ -59,20 +81,10 @@ data class TrackingUiState(
     val currentUserId: String? = null,
     val shareQrState: ShareQrState = ShareQrState.Idle,
     val claimQrState: ClaimQrState = ClaimQrState.Idle,
-    val activeTrackers: List<TrackerConsentItem> = listOf(
-        TrackerConsentItem(
-            trackerUserId = "tracker_fatimah_01",
-            label = "Fatimah (Anak Perempuan)",
-            connectedSinceFormatted = "18 Mei 2027",
-            isActive = true
-        ),
-        TrackerConsentItem(
-            trackerUserId = "tracker_dahlan_02",
-            label = "H. Ahmad Dahlan (Suami)",
-            connectedSinceFormatted = "19 Mei 2027",
-            isActive = true
-        )
-    ),
+    val activeTrackers: List<TrackerConsentItem> = emptyList(),
+    val trackedPersons: List<TrackedPersonItem> = emptyList(),
     val revokingTrackerId: String? = null,
-    val userFeedbackMessage: String? = null
+    val userFeedbackMessage: String? = null,
+    val activeCompassTarget: TrackedPersonItem? = null,
+    val currentLocation: UserLocation? = null
 )

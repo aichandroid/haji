@@ -33,10 +33,11 @@ class DefaultSyncManager(
     override val syncState: StateFlow<SyncState> = _syncState.asStateFlow()
 
     private val syncMutex = Mutex()
+    private var connectivityJob: kotlinx.coroutines.Job? = null
 
     init {
         // Pantau pemulihan konektivitas internet secara otomatis
-        scope.launch {
+        connectivityJob = scope.launch {
             networkProvider.observeConnectivity().collect { isOnline ->
                 if (isOnline && queueRepository.getPendingCount() > 0) {
                     syncPendingLocations()
@@ -87,8 +88,18 @@ class DefaultSyncManager(
             return Result.success(0)
         }
 
+        val resolvedUid = if (latestLocation.userId.isBlank() || latestLocation.userId == "anonymous_target" || latestLocation.userId == "anonymous_user") {
+            try {
+                com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid ?: latestLocation.userId
+            } catch (_: Throwable) {
+                latestLocation.userId
+            }
+        } else {
+            latestLocation.userId
+        }
+
         val pointDto = LocationPointDto(
-            userId = latestLocation.userId,
+            userId = resolvedUid,
             latitude = latestLocation.latitude,
             longitude = latestLocation.longitude,
             accuracyMeters = latestLocation.accuracyMeters,
@@ -99,8 +110,9 @@ class DefaultSyncManager(
 
         return if (sendResult.isSuccess) {
             val clearedCount = pendingItems.size
-            // Hapus seluruh antrean lokal yang telah kedaluwarsa setelah berhasil terkirim
-            queueRepository.clearAll()
+            // Hapus hanya sampel yang berhasil diproses agar titik baru yang masuk tidak ikut terhapus
+            val processedIds = pendingItems.map { it.queueId }
+            queueRepository.removeItems(processedIds)
             _syncState.value = SyncState.Success(clearedCount)
             Result.success(clearedCount)
         } else {
@@ -115,6 +127,7 @@ class DefaultSyncManager(
     }
 
     override fun startListeningToTrackingService() {
+        LocationTrackingService.syncManagerProvider = { this }
         LocationTrackingService.locationListener = { userLocation ->
             scope.launch {
                 enqueueLocation(userLocation)
@@ -124,5 +137,7 @@ class DefaultSyncManager(
 
     override fun stopListeningToTrackingService() {
         LocationTrackingService.locationListener = null
+        LocationTrackingService.syncManagerProvider = null
+        // connectivityJob dibiarkan aktif agar listener pemulihan jaringan tetap berfungsi
     }
 }

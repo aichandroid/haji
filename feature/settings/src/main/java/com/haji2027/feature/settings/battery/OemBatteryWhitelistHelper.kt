@@ -232,4 +232,19 @@ object OemBatteryWhitelistHelper {
             false
         }
     }
+
+    /**
+     * Membuka halaman pengaturan penghemat baterai sistem.
+     */
+    fun openBatterySaverSettings(context: Context): Boolean {
+        return try {
+            val intent = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
 }

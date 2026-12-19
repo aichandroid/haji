@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -195,6 +197,22 @@ fun AddPlaceDialog(
                     label = { Text("Nama Tempat (Wajib)") },
                     placeholder = { Text("Contoh: Pintu 1 King Abdulaziz") },
                     singleLine = true,
+                    textStyle = TextStyle(
+                        color = PrimaryDarkNavy,
+                        fontSize = 16.sp
+                    ),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = PrimaryDarkNavy,
+                        unfocusedTextColor = PrimaryDarkNavy,
+                        focusedContainerColor = SurfaceWhite,
+                        unfocusedContainerColor = SurfaceWhite,
+                        focusedBorderColor = PrimaryTrustBlue,
+                        unfocusedBorderColor = BorderSubtle,
+                        focusedLabelColor = PrimaryTrustBlue,
+                        unfocusedLabelColor = MutedTextSlate,
+                        focusedPlaceholderColor = MutedTextSlate,
+                        unfocusedPlaceholderColor = MutedTextSlate
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -240,6 +258,22 @@ fun AddPlaceDialog(
                     label = { Text("Catatan Tambahan (Opsional)") },
                     placeholder = { Text("Contoh: Dekat tiang nomor 14, lantai dasar") },
                     maxLines = 3,
+                    textStyle = TextStyle(
+                        color = PrimaryDarkNavy,
+                        fontSize = 15.sp
+                    ),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = PrimaryDarkNavy,
+                        unfocusedTextColor = PrimaryDarkNavy,
+                        focusedContainerColor = SurfaceWhite,
+                        unfocusedContainerColor = SurfaceWhite,
+                        focusedBorderColor = PrimaryTrustBlue,
+                        unfocusedBorderColor = BorderSubtle,
+                        focusedLabelColor = PrimaryTrustBlue,
+                        unfocusedLabelColor = MutedTextSlate,
+                        focusedPlaceholderColor = MutedTextSlate,
+                        unfocusedPlaceholderColor = MutedTextSlate
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -264,7 +298,7 @@ fun AddPlaceDialog(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "SIMPAN TEMPAT INI",
+                    text = "Simpan Tempat",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = SurfaceWhite
@@ -280,7 +314,7 @@ fun AddPlaceDialog(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "BATAL",
+                    text = "Batal",
                     fontSize = 14.sp,
                     color = MutedTextSlate
                 )

@@ -82,6 +82,22 @@ export const claimPairingToken = onCall(async (request) => {
 });
 
 /**
+ * Endpoint: POST /getTrackedLocation
+ * Mengambil koordinat telemetri terkini target yang dilacak jika pemanggil memiliki relasi aktif.
+ */
+export const getTrackedLocation = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Autentikasi Firebase diperlukan.");
+  }
+
+  try {
+    return await tokenService.getTrackedLocation(request.auth.uid, request.data);
+  } catch (err) {
+    mapErrorToHttpsError(err);
+  }
+});
+
+/**
  * Endpoint: POST /revokeTrackingAccess
  * Orang yang dilacak mencabut hak akses salah satu pelacak secara instan.
  */

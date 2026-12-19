@@ -51,3 +51,17 @@
 # 6. PLAY SERVICES LOCATION & SENSORS
 -keep class com.google.android.gms.location.** { *; }
 -dontwarn com.google.android.gms.location.**
+
+# 7. LOGGING & CRASH REPORTING
+-keep class com.haji2027.app.logging.** { *; }
+-keep class com.haji2027.app.ui.crash.** { *; }
+
+# 8. ML KIT BARCODE SCANNING (Camera QR Scanner)
+-keep class com.google.mlkit.vision.barcode.** { *; }
+-keep class com.google.mlkit.vision.common.** { *; }
+-keep class com.google.mlkit.common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+-keep class com.google.android.libraries.barhopper.** { *; }
+-dontwarn com.google.mlkit.**.**
+-dontwarn com.google.android.gms.internal.mlkit_vision_barcode.**

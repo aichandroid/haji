@@ -1,0 +1,33 @@
+1
+00:00:01,000 --> 00:00:04,230
+Untuk memeriksa siapa saja
+yang memantau posisi Anda,
+
+2
+00:00:04,580 --> 00:00:07,520
+buka tab Lacak lalu pilih
+Siapa yang Melacak Saya.
+
+3
+00:00:07,560 --> 00:00:11,540
+Di sini tampil daftar keluarga
+yang aktif memantau beserta
+
+4
+00:00:11,580 --> 00:00:13,420
+tombol Hentikan Semua Pelacakan
+
+5
+00:00:13,460 --> 00:00:16,730
+untuk menghentikan
+berbagi lokasi seketika.
+
+6
+00:00:25,000 --> 00:00:27,670
+Ketuk Cabut Izin pada
+nama anggota keluarga.
+
+7
+00:00:27,720 --> 00:00:30,920
+Akses pantauan langsung
+dihentikan secara instan.

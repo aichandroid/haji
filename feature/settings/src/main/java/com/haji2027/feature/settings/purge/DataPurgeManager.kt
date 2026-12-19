@@ -3,6 +3,7 @@ package com.haji2027.feature.settings.purge
 import com.haji2027.core.database.dao.ChecklistDao
 import com.haji2027.core.database.dao.LocationSyncQueueDao
 import com.haji2027.core.database.dao.PlacesDao
+import com.haji2027.core.database.dao.UserWukufPrayerDao
 import com.haji2027.core.network.api.TrackingApiClient
 import com.haji2027.core.network.auth.AuthManager
 import com.haji2027.feature.settings.ota.OtaEngine
@@ -43,7 +44,9 @@ class DefaultDataPurgeManager(
     private val trackingApiClient: TrackingApiClient,
     private val authManager: AuthManager,
     private val contentDir: File? = null,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val userWukufPrayerDao: UserWukufPrayerDao? = null,
+    private val onClearAdditionalLocalData: (suspend () -> Unit)? = null
 ) : DataPurgeManager {
 
     override suspend fun executePurgeAllUserData(): Result<PurgeResult> = withContext(ioDispatcher) {
@@ -69,10 +72,12 @@ class DefaultDataPurgeManager(
                 authPurged = false
             }
 
-            // 3. Pembersihan Seluruh Tabel Basis Data SQLite Lokal (Room)
+            // 3. Pembersihan Seluruh Tabel Basis Data SQLite Lokal (Room) & Preferensi Lokal
             checklistDao.clearAllChecklist()
             placesDao.deleteAllPlaces()
             locationSyncQueueDao.clearQueue()
+            userWukufPrayerDao?.clearAll()
+            onClearAdditionalLocalData?.invoke()
             val databasePurged = true
 
             // 4. Pembersihan Berkas Cache Konten OTA (Layer 2 Overlay)

@@ -43,8 +43,28 @@ enum class AppTab(
  */
 sealed interface GuideRoute {
     data object Home : GuideRoute
+    data object Stages : GuideRoute
     data class Detail(val stepId: String) : GuideRoute
     data class Doa(val doaId: String? = null) : GuideRoute
+    data object DoaCatalog : GuideRoute
+    data object EmergencyContacts : GuideRoute
+    data object UserDoaList : GuideRoute
+    data object UserDoaFocus : GuideRoute
+}
+
+/**
+ * Menghasilkan kunci unik state untuk setiap rute panduan yang digunakan
+ * oleh SaveableStateHolder untuk menjaga posisi scroll dan state komposisi.
+ */
+fun getGuideRouteKey(route: GuideRoute): String = when (route) {
+    is GuideRoute.Home -> "guide_home"
+    is GuideRoute.Stages -> "guide_stages"
+    is GuideRoute.Detail -> "guide_detail_${route.stepId}"
+    is GuideRoute.Doa -> "guide_doa_${route.doaId ?: "default"}"
+    is GuideRoute.DoaCatalog -> "guide_doa_catalog"
+    is GuideRoute.EmergencyContacts -> "guide_emergency"
+    is GuideRoute.UserDoaList -> "guide_user_doa_list"
+    is GuideRoute.UserDoaFocus -> "guide_user_doa_focus"
 }
 
 /**

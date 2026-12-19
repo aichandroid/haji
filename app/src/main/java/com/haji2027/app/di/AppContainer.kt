@@ -62,6 +62,9 @@ interface AppContainer {
     val orientationSensorProvider: OrientationSensorProvider
     val compassNavigationEngine: CompassNavigationEngine
     val guideRepository: com.haji2027.feature.guide.data.HajjGuideRepository
+    val doaCatalogRepository: com.haji2027.feature.guide.doa.DoaCatalogRepository
+    val emergencyContactsRepository: com.haji2027.feature.guide.emergency.EmergencyContactsRepository
+    val userWukufPrayerRepository: com.haji2027.core.database.repository.UserWukufPrayerRepository
 }
 
 /**
@@ -142,7 +145,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             locationSyncQueueDao = database.locationSyncQueueDao(),
             trackingApiClient = trackingApiClient,
             authManager = authManager,
-            contentDir = contentDir
+            contentDir = contentDir,
+            userWukufPrayerDao = database.userWukufPrayerDao(),
+            onClearAdditionalLocalData = {
+                emergencyContactsRepository.clearAllUserData()
+                com.haji2027.feature.tracking.storage.TrackedFamilyStorage(context).clearAll()
+            }
         )
     }
 
@@ -171,11 +179,26 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val guideRepository: com.haji2027.feature.guide.data.HajjGuideRepository by lazy {
         com.haji2027.feature.guide.data.AssetHajjGuideRepository {
             val otaContent = dualLayerContentManager.loadActiveContent().getOrNull()
-            if (otaContent != null && otaContent.localFile != null && otaContent.localFile.exists()) {
-                otaContent.localFile.readText(Charsets.UTF_8)
+            val localFile = otaContent?.localFile
+            if (localFile != null && localFile.exists()) {
+                localFile.readText(Charsets.UTF_8)
             } else {
                 context.assets.open("content_v1.0.0.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
             }
         }
+    }
+
+    override val doaCatalogRepository: com.haji2027.feature.guide.doa.DoaCatalogRepository by lazy {
+        com.haji2027.feature.guide.doa.AssetDoaCatalogRepository {
+            context.assets.open("doa_hajj_umrah.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }
+    }
+
+    override val emergencyContactsRepository: com.haji2027.feature.guide.emergency.EmergencyContactsRepository by lazy {
+        com.haji2027.feature.guide.emergency.DefaultEmergencyContactsRepository(context)
+    }
+
+    override val userWukufPrayerRepository: com.haji2027.core.database.repository.UserWukufPrayerRepository by lazy {
+        com.haji2027.core.database.repository.DefaultUserWukufPrayerRepository(database.userWukufPrayerDao())
     }
 }

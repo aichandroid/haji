@@ -17,20 +17,30 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,7 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.haji2027.core.designsystem.theme.AccentHajjGreen
@@ -58,7 +70,16 @@ import com.haji2027.core.designsystem.theme.TypographyElderlyTitle
 import com.haji2027.feature.tracking.ui.ClaimQrState
 
 /**
+ * Mode input pemindaian QR token pasangan.
+ */
+enum class ScanMode {
+    CAMERA,
+    MANUAL
+}
+
+/**
  * Layar pemindaian atau input teks QR token pasangan pelacakan keluarga.
+ * Mendukung pemindaian langsung via CameraX & ML Kit serta opsi input manual.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -67,13 +88,16 @@ fun QrScanScreen(
     onClaimToken: (qrInput: String, label: String) -> Unit,
     onResetClaimState: () -> Unit,
     onBack: () -> Unit,
+    onViewTrackedFamily: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var scanMode by remember { mutableStateOf(ScanMode.CAMERA) }
     var qrInput by remember { mutableStateOf("") }
     var trackerLabel by remember { mutableStateOf("") }
-    val scrollState = rememberScrollState()
+    var isCameraScannedSuccess by remember { mutableStateOf(false) }
 
-    val quickLabels = listOf("Suami", "Istri", "Anak Perempuan", "Anak Laki-laki", "Orang Tua")
+    val scrollState = rememberScrollState()
+    val quickLabels = listOf("Anak", "Istri", "Suami", "Adik/Kakak", "Menantu", "Keluarga")
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -107,7 +131,7 @@ fun QrScanScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "PINDAI QR KELUARGA",
+                    text = "Pindai QR Keluarga",
                     style = TypographyElderlyTitle,
                     color = PrimaryDarkNavy
                 )
@@ -135,7 +159,7 @@ fun QrScanScreen(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "PELACAKAN TERHUBUNG!",
+                            text = "Pelacakan Terhubung",
                             style = TypographyElderlyTitle,
                             color = AccentHajjGreen
                         )
@@ -157,7 +181,7 @@ fun QrScanScreen(
                         Button(
                             onClick = {
                                 onResetClaimState()
-                                onBack()
+                                onViewTrackedFamily()
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -166,68 +190,355 @@ fun QrScanScreen(
                             shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                         ) {
                             Text(
-                                text = "KEMBALI KE MENU UTAMA",
+                                text = "Lihat Lokasi & Navigasi",
                                 style = TypographyButton
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        OutlinedButton(
+                            onClick = {
+                                onResetClaimState()
+                                onBack()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp),
+                            shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                        ) {
+                            Text(
+                                text = "Kembali ke Menu Utama",
+                                style = TypographyElderlyBody.copy(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = PrimaryDarkNavy
+                                )
                             )
                         }
                     }
                 }
             } else {
-                // Tampilan Formulir Input Klaim QR
+                // Tab Mode Selector (Kamera vs Input Manual)
+                TabRow(
+                    selectedTabIndex = if (scanMode == ScanMode.CAMERA) 0 else 1,
+                    containerColor = SurfaceWhite,
+                    contentColor = PrimaryDarkNavy,
+                    indicator = { tabPositions ->
+                        TabRowDefaults.SecondaryIndicator(
+                            Modifier.tabIndicatorOffset(
+                                tabPositions[if (scanMode == ScanMode.CAMERA) 0 else 1]
+                            ),
+                            color = PrimaryTrustBlue,
+                            height = 3.dp
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(HajjDimens.CardCornerRadius))
+                        .border(1.dp, BorderSubtle, RoundedCornerShape(HajjDimens.CardCornerRadius))
+                ) {
+                    Tab(
+                        selected = scanMode == ScanMode.CAMERA,
+                        onClick = { scanMode = ScanMode.CAMERA },
+                        text = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CameraAlt,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = if (scanMode == ScanMode.CAMERA) PrimaryTrustBlue else MutedTextSlate
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Pindai Kamera",
+                                    style = TypographyElderlyBody.copy(
+                                        fontSize = 15.sp,
+                                        fontWeight = if (scanMode == ScanMode.CAMERA) FontWeight.Bold else FontWeight.Normal
+                                    ),
+                                    color = if (scanMode == ScanMode.CAMERA) PrimaryDarkNavy else MutedTextSlate
+                                )
+                            }
+                        },
+                        modifier = Modifier.height(HajjDimens.MinTouchTargetSize)
+                    )
+
+                    Tab(
+                        selected = scanMode == ScanMode.MANUAL,
+                        onClick = { scanMode = ScanMode.MANUAL },
+                        text = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = if (scanMode == ScanMode.MANUAL) PrimaryTrustBlue else MutedTextSlate
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Input Manual",
+                                    style = TypographyElderlyBody.copy(
+                                        fontSize = 15.sp,
+                                        fontWeight = if (scanMode == ScanMode.MANUAL) FontWeight.Bold else FontWeight.Normal
+                                    ),
+                                    color = if (scanMode == ScanMode.MANUAL) PrimaryDarkNavy else MutedTextSlate
+                                )
+                            }
+                        },
+                        modifier = Modifier.height(HajjDimens.MinTouchTargetSize)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
+
+                // Bagian Pilihan Kamera atau Manual
+                when (scanMode) {
+                    ScanMode.CAMERA -> {
+                        CameraQrScannerView(
+                            onQrDetected = { qrString ->
+                                qrInput = qrString
+                                isCameraScannedSuccess = true
+                            },
+                            isPaused = isCameraScannedSuccess,
+                            onRescanRequested = {
+                                isCameraScannedSuccess = false
+                                qrInput = ""
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(320.dp)
+                        )
+
+                        if (isCameraScannedSuccess && qrInput.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
+
+                            // Kartu Indikator Hijau Sukses Pemindaian
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(HajjDimens.CardCornerRadius))
+                                    .background(SurfaceWhite)
+                                    .border(2.dp, AccentHajjGreen, RoundedCornerShape(HajjDimens.CardCornerRadius))
+                                    .padding(HajjDimens.SpaceMedium)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "Berhasil",
+                                        tint = AccentHajjGreen,
+                                        modifier = Modifier.size(HajjDimens.IconMedium)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "Kode QR Berhasil Dipindai",
+                                            style = TypographyElderlyBody.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 16.sp
+                                            ),
+                                            color = AccentHajjGreen
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = qrInput,
+                                            style = TypographyElderlyBody.copy(fontSize = 13.sp),
+                                            color = MutedTextSlate,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    ScanMode.MANUAL -> {
+                        Text(
+                            text = "Tempelkan kode QR jemaah (skema hajj2027://pair?...) dan tentukan hubungan keluarga untuk mulai memantau lokasi:",
+                            style = TypographyElderlyBody,
+                            color = MutedTextSlate,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
+
+                        OutlinedTextField(
+                            value = qrInput,
+                            onValueChange = { qrInput = it },
+                            label = {
+                                Text(
+                                    text = "Teks Kode Pasangan / QR",
+                                    style = TextStyle(color = PrimaryDarkNavy, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                )
+                            },
+                            placeholder = {
+                                Text(
+                                    text = "hajj2027://pair?t=...&u=...",
+                                    style = TextStyle(color = MutedTextSlate.copy(alpha = 0.7f), fontSize = 15.sp)
+                                )
+                            },
+                            textStyle = TextStyle(
+                                color = PrimaryDarkNavy,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Normal
+                            ),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = PrimaryDarkNavy,
+                                unfocusedTextColor = PrimaryDarkNavy,
+                                focusedContainerColor = SurfaceWhite,
+                                unfocusedContainerColor = SurfaceWhite,
+                                cursorColor = PrimaryTrustBlue,
+                                selectionColors = TextSelectionColors(
+                                    handleColor = PrimaryTrustBlue,
+                                    backgroundColor = PrimaryTrustBlue.copy(alpha = 0.3f)
+                                ),
+                                focusedBorderColor = PrimaryTrustBlue,
+                                unfocusedBorderColor = BorderSubtle,
+                                focusedLabelColor = PrimaryTrustBlue,
+                                unfocusedLabelColor = MutedTextSlate,
+                                focusedPlaceholderColor = MutedTextSlate.copy(alpha = 0.7f),
+                                unfocusedPlaceholderColor = MutedTextSlate.copy(alpha = 0.7f)
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(SurfaceWhite, RoundedCornerShape(HajjDimens.CardCornerRadius)),
+                            minLines = 2,
+                            shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
+
+                // Bagian Identitas Pemindai (Ditampilkan pada kedua mode)
                 Text(
-                    text = "Tempelkan kode QR jemaah (skema hajj2027://pair?...) dan tentukan hubungan keluarga untuk mulai memantau lokasi:",
-                    style = TypographyElderlyBody,
+                    text = "Identitas Anda sebagai Pemantau:",
+                    style = TypographyElderlyBody.copy(fontWeight = FontWeight.Bold),
+                    color = PrimaryDarkNavy,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = "Tulis nama atau panggilan Anda (contoh: Budi (Anak) atau Siti (Istri)) agar jemaah yang Anda pantau tahu siapa yang melacaknya.",
+                    style = TypographyElderlyBody.copy(fontSize = 14.sp),
                     color = MutedTextSlate,
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Spacer(modifier = Modifier.height(HajjDimens.SpaceLarge))
-
-                OutlinedTextField(
-                    value = qrInput,
-                    onValueChange = { qrInput = it },
-                    label = { Text("Teks Kode Pasangan / QR", style = TypographyElderlyBody) },
-                    placeholder = { Text("hajj2027://pair?t=...&u=...") },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 2,
-                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
-                )
-
-                Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedTextField(
                     value = trackerLabel,
                     onValueChange = { trackerLabel = it },
-                    label = { Text("Label Hubungan Keluarga", style = TypographyElderlyBody) },
-                    placeholder = { Text("Contoh: Istri, Fatimah (Anak)") },
-                    modifier = Modifier.fillMaxWidth(),
+                    label = {
+                        Text(
+                            text = "Nama / Identitas Anda",
+                            style = TextStyle(color = PrimaryDarkNavy, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        )
+                    },
+                    placeholder = {
+                        Text(
+                            text = "Contoh: Budi (Anak), Siti (Istri)",
+                            style = TextStyle(color = MutedTextSlate.copy(alpha = 0.7f), fontSize = 16.sp)
+                        )
+                    },
+                    textStyle = TextStyle(
+                        color = PrimaryDarkNavy,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = PrimaryDarkNavy,
+                        unfocusedTextColor = PrimaryDarkNavy,
+                        focusedContainerColor = SurfaceWhite,
+                        unfocusedContainerColor = SurfaceWhite,
+                        cursorColor = PrimaryTrustBlue,
+                        selectionColors = TextSelectionColors(
+                            handleColor = PrimaryTrustBlue,
+                            backgroundColor = PrimaryTrustBlue.copy(alpha = 0.3f)
+                        ),
+                        focusedBorderColor = PrimaryTrustBlue,
+                        unfocusedBorderColor = BorderSubtle,
+                        focusedLabelColor = PrimaryTrustBlue,
+                        unfocusedLabelColor = MutedTextSlate,
+                        focusedPlaceholderColor = MutedTextSlate.copy(alpha = 0.7f),
+                        unfocusedPlaceholderColor = MutedTextSlate.copy(alpha = 0.7f)
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(SurfaceWhite, RoundedCornerShape(HajjDimens.CardCornerRadius)),
                     singleLine = true,
                     shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Tombol Cepat Pilihan Label (Memudahkan Lansia)
+                // Tombol Cepat Pilihan Label (Memudahkan Pengguna)
                 Text(
-                    text = "Pilihan cepat label:",
+                    text = "Pilihan cepat hubungan:",
                     style = TypographyElderlyBody.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold),
                     color = MutedTextSlate,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                Spacer(modifier = Modifier.height(4.dp))
 
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     quickLabels.forEach { label ->
+                        val isSelected = trackerLabel == label || trackerLabel.endsWith("($label)")
                         FilterChip(
-                            selected = trackerLabel == label,
-                            onClick = { trackerLabel = label },
-                            label = { Text(label) }
+                            selected = isSelected,
+                            onClick = {
+                                trackerLabel = if (trackerLabel.isBlank()) {
+                                    label
+                                } else if (trackerLabel.endsWith("($label)")) {
+                                    trackerLabel
+                                } else if (trackerLabel.contains("(") && trackerLabel.endsWith(")")) {
+                                    trackerLabel.substringBefore("(").trim() + " ($label)"
+                                } else {
+                                    "${trackerLabel.trim()} ($label)"
+                                }
+                            },
+                            label = {
+                                Text(
+                                    text = label,
+                                    style = TypographyElderlyBody.copy(
+                                        fontSize = 14.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = SurfaceWhite,
+                                labelColor = PrimaryDarkNavy,
+                                selectedContainerColor = PrimaryTrustBlue,
+                                selectedLabelColor = SurfaceWhite
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isSelected,
+                                borderColor = BorderSubtle,
+                                selectedBorderColor = PrimaryTrustBlue
+                            )
                         )
                     }
                 }
 
+                // Tampilan Pesan Error Klaim
                 if (claimState is ClaimQrState.Error) {
                     Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
                     Box(
@@ -257,6 +568,7 @@ fun QrScanScreen(
 
                 Spacer(modifier = Modifier.height(HajjDimens.SpaceLarge))
 
+                // Tombol Hubungkan Pelacakan
                 Button(
                     onClick = { onClaimToken(qrInput, trackerLabel) },
                     enabled = claimState !is ClaimQrState.Loading && qrInput.isNotBlank() && trackerLabel.isNotBlank(),
@@ -273,7 +585,7 @@ fun QrScanScreen(
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "MEMPROSES...", style = TypographyButton)
+                        Text(text = "Memproses…", style = TypographyButton)
                     } else {
                         Icon(
                             imageVector = Icons.Default.QrCodeScanner,
@@ -282,7 +594,7 @@ fun QrScanScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "HUBUNGKAN PELACAKAN",
+                            text = "Hubungkan Pelacakan",
                             style = TypographyButton
                         )
                     }

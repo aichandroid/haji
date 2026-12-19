@@ -56,11 +56,14 @@ class AppContainerTest {
             assertNotNull(stubContainer.orientationSensorProvider)
             assertNotNull(stubContainer.compassNavigationEngine)
             assertNotNull(stubContainer.guideRepository)
+            assertNotNull(stubContainer.doaCatalogRepository)
+            assertNotNull(stubContainer.emergencyContactsRepository)
+            assertNotNull(stubContainer.userWukufPrayerRepository)
 
             // Verifikasi resolusi kalender Hijriah
             val date = stubContainer.hijriCalendarEngine.getCurrentHijriDate(0)
             assertNotNull(date)
-            assertEquals("Zulhijah", stubContainer.hijriCalendarEngine.getMonthName(12))
+            assertEquals("Zulhijah", stubContainer.hijriCalendarEngine.getHijriMonthName(12))
         } finally {
             tempDir.deleteRecursively()
         }
@@ -70,36 +73,39 @@ class AppContainerTest {
 private class StubAppContainer(tempDir: File) : AppContainer {
     override val database: AppDatabase get() = throw UnsupportedOperationException()
     override val checklistRepository: ChecklistRepository = object : ChecklistRepository {
-        override fun getAllProgress() = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.model.ChecklistProgress>>()
-        override fun getCompletedStepIds() = kotlinx.coroutines.flow.emptyFlow<List<String>>()
-        override suspend fun isStepCompleted(stepId: String) = false
-        override suspend fun setStepCompleted(stepId: String, isCompleted: Boolean) {}
-        override suspend fun toggleStep(stepId: String): Boolean = true
+        override fun observeAllChecklist() = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.model.ChecklistProgress>>()
+        override fun observeCompletedStepIds() = kotlinx.coroutines.flow.emptyFlow<Set<String>>()
+        override fun isStepCompleted(stepId: String) = kotlinx.coroutines.flow.emptyFlow<Boolean>()
+        override suspend fun getStepProgress(stepId: String): com.haji2027.core.model.ChecklistProgress? = null
+        override suspend fun setStepCompleted(stepId: String, isCompleted: Boolean, timestampMs: Long?) {}
         override suspend fun clearAll() {}
     }
     override val placesRepository: PlacesRepository = object : PlacesRepository {
-        override fun getAllPlaces() = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.model.SavedPlace>>()
-        override fun getPlacesByCategory(category: com.haji2027.core.model.PlaceCategory) = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.model.SavedPlace>>()
-        override fun getPlaceById(placeId: String) = kotlinx.coroutines.flow.emptyFlow<com.haji2027.core.model.SavedPlace?>()
+        override fun observeAllPlaces() = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.model.SavedPlace>>()
+        override fun observePlacesByCategory(category: com.haji2027.core.model.PlaceCategory) = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.model.SavedPlace>>()
+        override fun observePlaceById(placeId: String) = kotlinx.coroutines.flow.emptyFlow<com.haji2027.core.model.SavedPlace?>()
+        override suspend fun getPlaceById(placeId: String): com.haji2027.core.model.SavedPlace? = null
         override suspend fun savePlace(place: com.haji2027.core.model.SavedPlace) {}
-        override suspend fun updatePlace(place: com.haji2027.core.model.SavedPlace) {}
-        override suspend fun deletePlace(placeId: String) {}
+        override suspend fun deletePlace(place: com.haji2027.core.model.SavedPlace) {}
+        override suspend fun deletePlaceById(placeId: String) {}
+        override suspend fun deleteAllPlaces() {}
         override suspend fun getPlacesCount() = 0
     }
     override val guideSearchRepository: GuideSearchRepository = object : GuideSearchRepository {
-        override fun search(query: String) = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.database.entity.GuideSearchEntity>>()
-        override suspend fun indexAll(hajjPackage: com.haji2027.core.model.HajjContentPackage) {}
+        override fun search(rawQuery: String) = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.database.entity.GuideSearchEntity>>()
+        override suspend fun searchDirect(rawQuery: String) = emptyList<com.haji2027.core.database.entity.GuideSearchEntity>()
+        override suspend fun populateIndex(contentPackage: com.haji2027.core.model.HajjContentPackage) {}
+        override suspend fun isIndexPopulated() = true
         override suspend fun clearIndex() {}
     }
     override val locationQueueRepository: LocationQueueRepository = object : LocationQueueRepository {
+        override fun observePendingQueue() = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.database.entity.LocationSyncQueueEntity>>()
         override suspend fun enqueueLocation(location: com.haji2027.core.model.UserLocation) = 1L
-        override fun observeQueue() = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.database.entity.LocationSyncQueueEntity>>()
-        override suspend fun getAllPendingLocations() = emptyList<com.haji2027.core.database.entity.LocationSyncQueueEntity>()
+        override suspend fun getPendingItems() = emptyList<com.haji2027.core.database.entity.LocationSyncQueueEntity>()
         override suspend fun getLatestPendingLocation() = null
         override suspend fun getPendingCount() = 0
-        override suspend fun deleteLocation(queueId: Long) {}
-        override suspend fun deleteBatch(queueIds: List<Long>) {}
-        override suspend fun clearQueue() {}
+        override suspend fun removeItems(queueIds: List<Long>) {}
+        override suspend fun clearAll() {}
     }
     override val authManager: AuthManager = object : AuthManager {
         override val authState = kotlinx.coroutines.flow.MutableStateFlow<com.haji2027.core.network.auth.AuthState>(com.haji2027.core.network.auth.AuthState.Unauthenticated)
@@ -155,5 +161,29 @@ private class StubAppContainer(tempDir: File) : AppContainer {
         override suspend fun getDayById(dayId: String) = null
         override suspend fun getDayByHijri(hijriDay: Int, hijriMonth: Int) = null
         override suspend fun getReadingById(readingId: String) = null
+    }
+    override val doaCatalogRepository: com.haji2027.feature.guide.doa.DoaCatalogRepository = object : com.haji2027.feature.guide.doa.DoaCatalogRepository {
+        override fun getDoaList() = emptyList<com.haji2027.core.model.DoaItem>()
+        override fun getDoaById(id: String) = null
+        override fun searchDoa(query: String, category: String?) = emptyList<com.haji2027.core.model.DoaItem>()
+    }
+    override val emergencyContactsRepository: com.haji2027.feature.guide.emergency.EmergencyContactsRepository = object : com.haji2027.feature.guide.emergency.EmergencyContactsRepository {
+        override fun getContacts() = kotlinx.coroutines.flow.flowOf(emptyList<com.haji2027.core.model.EmergencyContact>())
+        override fun getJemaahProfile() = kotlinx.coroutines.flow.flowOf(com.haji2027.feature.guide.emergency.JemaahProfile())
+        override suspend fun saveContact(contact: com.haji2027.core.model.EmergencyContact) {}
+        override suspend fun updateContact(id: String, name: String, phoneNumber: String, notes: String) {}
+        override suspend fun saveJemaahProfile(name: String, maktabNo: String) {}
+        override suspend fun resetToDefault() {}
+        override suspend fun clearAllUserData() {}
+    }
+    override val userWukufPrayerRepository: com.haji2027.core.database.repository.UserWukufPrayerRepository = object : com.haji2027.core.database.repository.UserWukufPrayerRepository {
+        override fun observePrayers() = kotlinx.coroutines.flow.emptyFlow<List<com.haji2027.core.model.UserWukufPrayer>>()
+        override suspend fun getPrayers() = emptyList<com.haji2027.core.model.UserWukufPrayer>()
+        override suspend fun addPrayer(title: String, content: String) = 1L
+        override suspend fun updatePrayer(prayer: com.haji2027.core.model.UserWukufPrayer) {}
+        override suspend fun deletePrayer(id: Long) {}
+        override suspend fun movePrayerUp(id: Long) {}
+        override suspend fun movePrayerDown(id: Long) {}
+        override suspend fun loadSunnahRecommendations() {}
     }
 }

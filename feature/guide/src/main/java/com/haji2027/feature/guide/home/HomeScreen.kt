@@ -1,6 +1,8 @@
 package com.haji2027.feature.guide.home
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,15 +15,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +41,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +54,7 @@ import com.haji2027.core.designsystem.theme.BackgroundSoftSky
 import com.haji2027.core.designsystem.theme.HajjDimens
 import com.haji2027.core.designsystem.theme.MutedTextSlate
 import com.haji2027.core.designsystem.theme.PrimaryDarkNavy
+import com.haji2027.core.designsystem.theme.StatusRedError
 import com.haji2027.core.designsystem.theme.SurfaceWhite
 import com.haji2027.feature.guide.home.components.BigActionButton
 import com.haji2027.feature.guide.home.components.HomeDateHeader
@@ -54,20 +69,32 @@ import com.haji2027.feature.guide.home.components.HomeDaySummaryCard
 fun HomeScreen(
     viewModel: HomeViewModel,
     onNavigateToGuide: (dayId: String) -> Unit,
+    onNavigateToStages: () -> Unit,
     onNavigateToPlaces: () -> Unit,
     onNavigateToTracking: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    onNavigateToDoaCatalog: () -> Unit = {},
+    onNavigateToEmergency: () -> Unit = {},
+    onNavigateToUserDoaList: () -> Unit = {},
+    onExitApp: () -> Unit,
+    modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     HomeScreenContent(
         uiState = uiState,
         onNavigateToGuide = onNavigateToGuide,
+        onNavigateToStages = onNavigateToStages,
         onNavigateToPlaces = onNavigateToPlaces,
         onNavigateToTracking = onNavigateToTracking,
         onNavigateToSettings = onNavigateToSettings,
-        modifier = modifier
+        onNavigateToDoaCatalog = onNavigateToDoaCatalog,
+        onNavigateToEmergency = onNavigateToEmergency,
+        onNavigateToUserDoaList = onNavigateToUserDoaList,
+        onExitApp = onExitApp,
+        modifier = modifier,
+        scrollState = scrollState
     )
 }
 
@@ -76,11 +103,70 @@ fun HomeScreen(
 fun HomeScreenContent(
     uiState: HomeUiState,
     onNavigateToGuide: (dayId: String) -> Unit,
+    onNavigateToStages: () -> Unit,
     onNavigateToPlaces: () -> Unit,
     onNavigateToTracking: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    onNavigateToDoaCatalog: () -> Unit = {},
+    onNavigateToEmergency: () -> Unit = {},
+    onNavigateToUserDoaList: () -> Unit = {},
+    onExitApp: () -> Unit,
+    modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState()
 ) {
+    var showExitDialog by remember { mutableStateOf(false) }
+
+    if (showExitDialog) {
+        AlertDialog(
+            onDismissRequest = { showExitDialog = false },
+            title = {
+                Text(
+                    text = "Matikan aplikasi?",
+                    color = PrimaryDarkNavy,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Jika aplikasi dimatikan, pembaruan posisi dan pelacakan keluarga terhenti seketika. Keluarga Anda tidak dapat memantau lokasi Anda.",
+                    color = PrimaryDarkNavy,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showExitDialog = false
+                        onExitApp()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = StatusRedError),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "Matikan Aplikasi",
+                        color = SurfaceWhite,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showExitDialog = false },
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "Batal",
+                        color = MutedTextSlate
+                    )
+                }
+            },
+            containerColor = SurfaceWhite,
+            shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = BackgroundSoftSky,
@@ -88,30 +174,13 @@ fun HomeScreenContent(
             TopAppBar(
                 title = {
                     Text(
-                        text = "PANDUAN HAJI 2027",
+                        text = "Panduan Haji 2027",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = PrimaryDarkNavy
                     )
                 },
                 actions = {
-                    // Badge Status Offline Siap
-                    Box(
-                        modifier = Modifier
-                            .background(
-                                color = AccentHajjGreen.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "Offline: Siap",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = AccentHajjGreen
-                        )
-                    }
-
                     // Tombol Pengaturan Aksesibel (Target Sentuh >= 56dp)
                     IconButton(
                         onClick = onNavigateToSettings,
@@ -121,6 +190,18 @@ fun HomeScreenContent(
                             imageVector = Icons.Default.Settings,
                             contentDescription = "Pengaturan Aplikasi",
                             tint = PrimaryDarkNavy
+                        )
+                    }
+
+                    // Tombol Matikan App di sebelah Tombol Pengaturan
+                    IconButton(
+                        onClick = { showExitDialog = true },
+                        modifier = Modifier.size(HajjDimens.MinTouchTargetSize)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PowerSettingsNew,
+                            contentDescription = "Matikan Aplikasi",
+                            tint = StatusRedError
                         )
                     }
                 },
@@ -144,7 +225,7 @@ fun HomeScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = HajjDimens.SpaceMedium, vertical = HajjDimens.SpaceSmall),
                 verticalArrangement = Arrangement.spacedBy(HajjDimens.SpaceMedium)
             ) {
@@ -168,10 +249,10 @@ fun HomeScreenContent(
                     }
                 )
 
-                // 3. Tiga Tombol Aksi Raksasa Ramah Lansia
+                // 3. Tombol Aksi Raksasa Ramah Lansia & Simulasi Manasik
                 BigActionButton(
                     icon = Icons.Default.MenuBook,
-                    title = "1. PANDUAN HARI INI",
+                    title = "Panduan Hari Ini",
                     subtitle = "Buka rangkaian ibadah & doa hari ini",
                     onClick = {
                         uiState.activeDay?.let { onNavigateToGuide(it.dayId) }
@@ -179,32 +260,61 @@ fun HomeScreenContent(
                 )
 
                 BigActionButton(
+                    icon = Icons.Default.EditNote,
+                    title = "Daftar Doa Saya",
+                    subtitle = "Masukkan daftar doa Anda yang mau Anda baca saat wukuf di Arafah.",
+                    onClick = onNavigateToUserDoaList
+                )
+
+                BigActionButton(
+                    icon = Icons.Default.AutoStories,
+                    title = "Kumpulan Doa & Zikir",
+                    subtitle = "Doa & zikir haji dan umrah",
+                    onClick = onNavigateToDoaCatalog
+                )
+
+                BigActionButton(
+                    icon = Icons.Default.Call,
+                    title = "Nomor & Kontak Darurat",
+                    subtitle = "Ambulans, Polisi, Hotline PPIH & Petugas Kloter",
+                    onClick = onNavigateToEmergency
+                )
+
+                BigActionButton(
+                    icon = Icons.AutoMirrored.Filled.ViewList,
+                    title = "Semua Tahapan (Simulasi)",
+                    subtitle = "Pilih & pelajari 10 tahap dari persiapan hingga Tasyrik",
+                    onClick = onNavigateToStages
+                )
+
+                BigActionButton(
                     icon = Icons.Default.Place,
-                    title = "2. TEMPAT SAYA",
+                    title = "Tempat Saya",
                     subtitle = "Arah kembali ke Hotel, Pintu, & Tenda",
                     onClick = onNavigateToPlaces
                 )
 
                 BigActionButton(
                     icon = Icons.Default.People,
-                    title = "3. LACAK KELUARGA",
+                    title = "Lacak Keluarga",
                     subtitle = "Pantau posisi kerabat & bagikan lokasi",
                     onClick = onNavigateToTracking
                 )
 
                 // 4. Banner Bantuan Darurat
-                EmergencyHelpBanner()
+                EmergencyHelpBanner(onClick = onNavigateToEmergency)
             }
         }
     }
 }
 
 @Composable
-private fun EmergencyHelpBanner() {
+private fun EmergencyHelpBanner(onClick: () -> Unit = {}) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = HajjDimens.SpaceSmall),
+            .padding(vertical = HajjDimens.SpaceSmall)
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         color = SurfaceWhite
     ) {

@@ -40,7 +40,12 @@ class FusedLocationSampleProvider(
             }
         }
 
-        fusedLocationClient.requestLocationUpdates(locationRequest, callback, Looper.getMainLooper())
+        try {
+            fusedLocationClient.requestLocationUpdates(locationRequest, callback, Looper.getMainLooper())
+        } catch (e: SecurityException) {
+            close(e)
+            return@callbackFlow
+        }
 
         awaitClose {
             fusedLocationClient.removeLocationUpdates(callback)

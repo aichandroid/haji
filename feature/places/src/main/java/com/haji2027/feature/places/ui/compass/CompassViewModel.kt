@@ -51,10 +51,14 @@ class CompassViewModel(
     private fun startSensorsAndNavigation() {
         // Aliran GPS Lokasi Pengguna
         viewModelScope.launch {
-            locationProvider.requestLocationUpdates(intervalMs = 1000L).collect { sample ->
-                _currentLocation.value = sample
-                _uiState.update { it.copy(currentLocation = sample, isWaitingForGps = false) }
-            }
+            try {
+                locationProvider.requestLocationUpdates(intervalMs = 1000L).collect { sample ->
+                    _currentLocation.value = sample
+                    _uiState.update { it.copy(currentLocation = sample, isWaitingForGps = false) }
+                }
+            } catch (_: SecurityException) {
+                _uiState.update { it.copy(isWaitingForGps = true) }
+            } catch (_: Throwable) {}
         }
 
         // Aliran Sensor Kompas Perangkat

@@ -28,7 +28,7 @@ Tujuan pengajuan: Mencegah timbulnya peringatan keliru (*false-positive warning*
 | **Category** | Spiritual, Manasik Navigation & Safety Tool (Non-Commercial / Non-Profit) |
 | **Monetization / Ads** | **0% (Pure Non-Profit, Zero Ads, Zero Subscriptions, No In-App Purchase)** |
 | **APK Signature Scheme** | APK Signature Scheme v2 & v3 (Hardware-secured keystore) |
-| **Release APK SHA-256 Checksum** | `c3ab21e7d8009b456208aef91204d41289c47e8b9195b0d01f98d0c15efd4920` |
+| **Release APK SHA-256 Checksum** | `5337e83ace2b3ffacfd895e3dff39b190a05774f1e710b8b8345870770d2750a` |
 
 ---
 
@@ -69,7 +69,7 @@ Formulir berikut siap disalin dan dikirimkan langsung ke portal Google Play Prot
 - **Developer Email:** `pengembang@panduanhaji2027.org` (atau email akun Google Developer)
 - **Application Package Name:** `com.haji2027.app`
 - **Link to Download APK:** `https://unduh.panduanhaji2027.org/apk/panduan-haji-2027-v1.0.0.apk`
-- **Certificate SHA-256 Fingerprint:** *(Masukkan SHA-256 fingerprint dari production keystore)*
+- **Certificate SHA-256 Fingerprint:** `291eee4137a590b9cbf19bafb7918efff6d3a1f5b22e254aea924f979cd8ec1f`
 
 ### Narrative Justification (English - Official Submission):
 

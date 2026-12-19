@@ -1,5 +1,7 @@
 package com.haji2027.core.network.api
 
+import com.haji2027.core.model.TrackingRelation
+import com.haji2027.core.model.UserLocation
 import com.haji2027.core.network.dto.ClaimTokenRequest
 import com.haji2027.core.network.dto.ClaimTokenResponse
 import com.haji2027.core.network.dto.GenerateTokenRequest
@@ -8,6 +10,9 @@ import com.haji2027.core.network.dto.LocationPointDto
 import com.haji2027.core.network.dto.PurgeUserDataResponse
 import com.haji2027.core.network.dto.RevokeAccessRequest
 import com.haji2027.core.network.dto.RevokeAccessResponse
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * Kontrak klien jaringan untuk seluruh operasi pelacakan keluarga dan privasi ke Cloud Functions.
@@ -37,4 +42,30 @@ interface TrackingApiClient {
      * Mengirimkan sekumpulan data koordinat lokasi yang sempat tersimpan di antrean offline lokal.
      */
     suspend fun syncLocations(locations: List<LocationPointDto>): Result<Unit>
+
+    /**
+     * Mengambil koordinat telemetri terkini dari target yang dilacak jika relasi aktif.
+     */
+    suspend fun getTrackedLocation(targetUserId: String): Result<UserLocation> =
+        Result.failure(UnsupportedOperationException("getTrackedLocation belum diimplementasikan"))
+
+    /**
+     * Mengirimkan sinyal ping On-Demand ke Firestore agar target memperbarui koordinat GPS terkini seketika.
+     */
+    suspend fun requestLocationPing(targetUserId: String): Result<Unit> = Result.success(Unit)
+
+    /**
+     * Memantau perubahan koordinat target keluarga secara real-time via Firestore snapshot listener.
+     */
+    fun observeTrackedLocation(targetUserId: String): Flow<UserLocation> = emptyFlow()
+
+    /**
+     * Mengambil daftar relasi pelacak aktif yang memantau jemaah ini (targetUserId).
+     */
+    suspend fun getActiveTrackers(targetUserId: String): Result<List<TrackingRelation>> = Result.success(emptyList())
+
+    /**
+     * Memantau perubahan daftar relasi pelacak aktif secara real-time via Firestore snapshot listener.
+     */
+    fun observeActiveTrackers(targetUserId: String): Flow<List<TrackingRelation>> = emptyFlow()
 }

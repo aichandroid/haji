@@ -1,6 +1,8 @@
 package com.haji2027.feature.guide.detail
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -55,7 +59,9 @@ fun GuideDetailScreen(
     viewModel: GuideDetailViewModel,
     onNavigateBack: () -> Unit,
     onNavigateToDoa: (readingId: String) -> Unit,
-    modifier: Modifier = Modifier
+    onNavigateToUserDoaList: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -120,7 +126,7 @@ fun GuideDetailScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scrollState)
                         .padding(horizontal = HajjDimens.SpaceMedium, vertical = HajjDimens.SpaceSmall),
                     verticalArrangement = Arrangement.spacedBy(HajjDimens.SpaceMedium)
                 ) {
@@ -189,6 +195,56 @@ fun GuideDetailScreen(
                                 color = AccentHajjGreen,
                                 trackColor = BorderSubtle
                             )
+                        }
+                    }
+
+                    // Titik Akses Khusus: Jika tahapan adalah Hari Arafah (9 Zulhijah)
+                    if ((day.hijriDay == 9 && day.hijriMonth == 12) || day.dayId.contains("09_zulhijah") || day.title.contains("Arafah", ignoreCase = true)) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onNavigateToUserDoaList),
+                            shape = RoundedCornerShape(HajjDimens.CardCornerRadius),
+                            colors = CardDefaults.cardColors(
+                                containerColor = AccentHajjGreen.copy(alpha = 0.12f)
+                            ),
+                            border = BorderStroke(1.5.dp, AccentHajjGreen),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(HajjDimens.SpaceMedium),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.AutoStories,
+                                    contentDescription = null,
+                                    tint = AccentHajjGreen,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Doa Wukuf Saya",
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = PrimaryDarkNavy
+                                    )
+                                    Text(
+                                        text = "Masukkan daftar doa Anda yang mau Anda baca saat wukuf di Arafah.",
+                                        fontSize = 14.sp,
+                                        color = PrimaryDarkNavy.copy(alpha = 0.85f),
+                                        lineHeight = 20.sp
+                                    )
+                                }
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = "Buka Doa Wukuf Saya",
+                                    tint = AccentHajjGreen,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
                     }
 

@@ -22,6 +22,8 @@ export interface FirestoreDatabase {
   revokeTrackingRelation(targetUid: string, trackerUid: string, now: number): Promise<void>;
   purgeAllUserData(userId: string): Promise<void>;
   updateLocation(location: UserLocationDoc): Promise<void>;
+  getLocation(userId: string): Promise<UserLocationDoc | null>;
+  getTrackingRelation(targetUid: string, trackerUid: string): Promise<TrackingRelationDoc | null>;
   purgeAllTelemetry(): Promise<{ locationsCount: number; relationsCount: number; tokensCount: number }>;
 }
 
@@ -193,6 +195,19 @@ export class AdminFirestoreDatabase implements FirestoreDatabase {
       .collection("locations")
       .doc(location.user_id)
       .set(location);
+  }
+
+  async getLocation(userId: string): Promise<UserLocationDoc | null> {
+    const snap = await this.db.collection("locations").doc(userId).get();
+    if (!snap.exists) return null;
+    return snap.data() as UserLocationDoc;
+  }
+
+  async getTrackingRelation(targetUid: string, trackerUid: string): Promise<TrackingRelationDoc | null> {
+    const relationId = `rel_${targetUid}_${trackerUid}`;
+    const snap = await this.db.collection("tracking_relations").doc(relationId).get();
+    if (!snap.exists) return null;
+    return snap.data() as TrackingRelationDoc;
   }
 
   async purgeAllTelemetry(): Promise<{ locationsCount: number; relationsCount: number; tokensCount: number }> {

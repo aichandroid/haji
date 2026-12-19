@@ -88,6 +88,27 @@ class QrPayloadTest {
     }
 
     @Test
+    fun `createUriString and parse support optional GPS coordinates`() {
+        val uri = QrPayload.createUriString(
+            tokenId = "tok_gps_123",
+            targetUid = "usr_istri_456",
+            latitude = -6.2088,
+            longitude = 106.8456,
+            accuracyMeters = 8.5f
+        )
+        assertEquals("hajj2027://pair?t=tok_gps_123&u=usr_istri_456&lat=-6.2088&lng=106.8456&acc=8.5", uri)
+
+        val result = QrPayload.parse(uri)
+        assertTrue(result.isSuccess)
+        val payload = result.getOrThrow()
+        assertEquals("tok_gps_123", payload.tokenId)
+        assertEquals("usr_istri_456", payload.targetUid)
+        assertEquals(-6.2088, payload.latitude ?: 0.0, 0.0001)
+        assertEquals(106.8456, payload.longitude ?: 0.0, 0.0001)
+        assertEquals(8.5f, payload.accuracyMeters ?: 0f, 0.01f)
+    }
+
+    @Test
     fun `parse fails on null or blank input`() {
         assertTrue(QrPayload.parse(null).isFailure)
         assertTrue(QrPayload.parse("   ").isFailure)

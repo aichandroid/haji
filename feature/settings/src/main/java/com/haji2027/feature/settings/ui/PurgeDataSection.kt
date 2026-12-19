@@ -60,7 +60,7 @@ fun PurgeDataSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "PRIVASI & HAK SUBJEK DATA",
+            text = "Privasi & Hak Subjek Data",
             style = TypographyElderlyBody.copy(fontWeight = FontWeight.Bold),
             color = PrimaryDarkNavy
         )
@@ -95,7 +95,7 @@ fun PurgeDataSection(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "Menghapus tuntas data tempat tersimpan, checklist manasik, akun anonim, relasi pelacakan, dan riwayat telemetri di server tanpa sisa (Right to be Forgotten).",
+                    text = "Menghapus tuntas daftar doa wukuf pribadi, profil & kontak kloter, tempat tersimpan, checklist manasik, akun anonim, relasi pelacakan, dan riwayat telemetri di server tanpa sisa.",
                     style = TypographyElderlyBody.copy(fontSize = 14.sp),
                     color = MutedTextSlate
                 )
@@ -113,7 +113,7 @@ fun PurgeDataSection(
                     Icon(Icons.Default.DeleteForever, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "HAPUS SELURUH DATA SAYA",
+                        text = "Hapus Seluruh Data Saya",
                         style = TypographyButton
                     )
                 }
@@ -150,7 +150,8 @@ fun PurgeDataSection(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(text = "• Seluruh tempat tersimpan (hotel, tenda, pintu)", style = TypographyElderlyBody.copy(fontSize = 15.sp), color = PrimaryDarkNavy)
                     Text(text = "• Seluruh centang checklist manasik", style = TypographyElderlyBody.copy(fontSize = 15.sp), color = PrimaryDarkNavy)
-                    Text(text = "• Relasi pelacakan keluarga di Cloud Firestore", style = TypographyElderlyBody.copy(fontSize = 15.sp), color = PrimaryDarkNavy)
+                    Text(text = "• Seluruh daftar doa wukuf pribadi, profil jemaah, dan kontak kloter", style = TypographyElderlyBody.copy(fontSize = 15.sp), color = PrimaryDarkNavy)
+                    Text(text = "• Relasi pelacakan keluarga dan daftar keluarga terpantau", style = TypographyElderlyBody.copy(fontSize = 15.sp), color = PrimaryDarkNavy)
                     Text(text = "• Sesi akun anonim dan antrean koordinat", style = TypographyElderlyBody.copy(fontSize = 15.sp), color = PrimaryDarkNavy)
                     Text(text = "• Berkas cache pembaruan materi OTA", style = TypographyElderlyBody.copy(fontSize = 15.sp), color = PrimaryDarkNavy)
                 }
@@ -162,7 +163,7 @@ fun PurgeDataSection(
                     colors = ButtonDefaults.buttonColors(containerColor = StatusAmberWarning),
                     shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                 ) {
-                    Text("LANJUTKAN KE KONFIRMASI", style = TypographyButton)
+                    Text("Lanjutkan ke Konfirmasi", style = TypographyButton)
                 }
             },
             dismissButton = {
@@ -171,7 +172,7 @@ fun PurgeDataSection(
                     modifier = Modifier.height(HajjDimens.MinTouchTargetSize),
                     shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                 ) {
-                    Text("BATAL", style = TypographyButton, color = PrimaryDarkNavy)
+                    Text("Batal", style = TypographyButton, color = PrimaryDarkNavy)
                 }
             }
         )
@@ -191,14 +192,14 @@ fun PurgeDataSection(
             },
             title = {
                 Text(
-                    text = "KONFIRMASI FINAL",
+                    text = "Konfirmasi Terakhir",
                     style = TypographyElderlyTitle,
                     color = StatusRedError
                 )
             },
             text = {
                 Text(
-                    text = "Apakah Anda benar-benar yakin ingin menghapus seluruh data Anda sekarang? Tindakan ini permanen dan TIDAK DAPAT DIBATALKAN.",
+                    text = "Semua data Anda akan dihapus permanen dan tidak dapat dipulihkan. Lanjutkan?",
                     style = TypographyElderlyBody,
                     color = MutedTextSlate
                 )
@@ -210,7 +211,7 @@ fun PurgeDataSection(
                     colors = ButtonDefaults.buttonColors(containerColor = StatusRedError),
                     shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                 ) {
-                    Text("YA, HAPUS PERMANEN", style = TypographyButton)
+                    Text("Ya, Hapus Permanen", style = TypographyButton)
                 }
             },
             dismissButton = {
@@ -219,7 +220,7 @@ fun PurgeDataSection(
                     modifier = Modifier.height(HajjDimens.MinTouchTargetSize),
                     shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                 ) {
-                    Text("BATAL", style = TypographyButton, color = PrimaryDarkNavy)
+                    Text("Batal", style = TypographyButton, color = PrimaryDarkNavy)
                 }
             }
         )
@@ -259,7 +260,7 @@ fun PurgeDataSection(
             },
             title = {
                 Text(
-                    text = "DATA BERHASIL DIHAPUS",
+                    text = "Data Berhasil Dihapus",
                     style = TypographyElderlyTitle,
                     color = AccentHajjGreen
                 )
@@ -280,7 +281,7 @@ fun PurgeDataSection(
                     colors = ButtonDefaults.buttonColors(containerColor = AccentHajjGreen),
                     shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                 ) {
-                    Text("SELESAI", style = TypographyButton)
+                    Text("Selesai", style = TypographyButton)
                 }
             }
         )

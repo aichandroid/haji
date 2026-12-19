@@ -3,9 +3,11 @@ package com.haji2027.feature.settings.purge
 import com.haji2027.core.database.dao.ChecklistDao
 import com.haji2027.core.database.dao.LocationSyncQueueDao
 import com.haji2027.core.database.dao.PlacesDao
+import com.haji2027.core.database.dao.UserWukufPrayerDao
 import com.haji2027.core.database.entity.ChecklistEntity
 import com.haji2027.core.database.entity.LocationSyncQueueEntity
 import com.haji2027.core.database.entity.SavedPlaceEntity
+import com.haji2027.core.database.entity.UserWukufPrayerEntity
 import com.haji2027.core.network.api.TrackingApiClient
 import com.haji2027.core.network.auth.AuthManager
 import com.haji2027.core.network.auth.AuthState
@@ -46,8 +48,10 @@ class DataPurgeManagerTest {
     private lateinit var fakeChecklistDao: FakeChecklistDao
     private lateinit var fakePlacesDao: FakePlacesDao
     private lateinit var fakeQueueDao: FakeLocationSyncQueueDao
+    private lateinit var fakePrayerDao: FakeUserWukufPrayerDao
     private lateinit var fakeApiClient: FakeTrackingApiClient
     private lateinit var fakeAuthManager: FakeAuthManager
+    private var additionalLocalDataCleared = false
     private lateinit var purgeManager: DefaultDataPurgeManager
 
     @Before
@@ -56,13 +60,16 @@ class DataPurgeManagerTest {
         fakeChecklistDao = FakeChecklistDao()
         fakePlacesDao = FakePlacesDao()
         fakeQueueDao = FakeLocationSyncQueueDao()
+        fakePrayerDao = FakeUserWukufPrayerDao()
         fakeApiClient = FakeTrackingApiClient()
         fakeAuthManager = FakeAuthManager()
+        additionalLocalDataCleared = false
 
         // Siapkan data awal di dalam DAOs
         fakeChecklistDao.items["step_ihram"] = ChecklistEntity("step_ihram", true, 1000L)
-        fakePlacesDao.items["place_hotel"] = SavedPlaceEntity("place_hotel", "Hotel Safwah", "HOTEL", 21.42, 39.82, 5f, "notes", 1000L)
+        fakePlacesDao.items["place_hotel"] = SavedPlaceEntity("place_hotel", "Hotel Safwah", "HOTEL", 21.42, 39.82, 5f, "notes", null, 1000L)
         fakeQueueDao.items[1L] = LocationSyncQueueEntity(1L, "user_1", 21.42, 39.82, 5f, 1000L)
+        fakePrayerDao.items.add(UserWukufPrayerEntity(id = 1L, title = "Doa", content = "Amin", sortOrder = 0, createdAtEpochMs = 1000L))
 
         // Siapkan berkas cache aktif
         File(tempDir, OtaEngine.ACTIVE_CONTENT_FILE).writeText("""{"version":"1.1.0"}""")
@@ -75,7 +82,9 @@ class DataPurgeManagerTest {
             trackingApiClient = fakeApiClient,
             authManager = fakeAuthManager,
             contentDir = tempDir,
-            ioDispatcher = testDispatcher
+            ioDispatcher = testDispatcher,
+            userWukufPrayerDao = fakePrayerDao,
+            onClearAdditionalLocalData = { additionalLocalDataCleared = true }
         )
     }
 
@@ -98,10 +107,12 @@ class DataPurgeManagerTest {
         assertTrue("Akun Firebase Auth harus terhapus", purgeResult.isAuthPurged)
         assertTrue("Cache konten OTA harus terhapus", purgeResult.isCachePurged)
 
-        // Verifikasi basis data lokal SQLite benar-benar kosong
+        // Verifikasi basis data lokal SQLite & preferensi benar-benar kosong
         assertEquals(0, fakeChecklistDao.items.size)
         assertEquals(0, fakePlacesDao.items.size)
         assertEquals(0, fakeQueueDao.items.size)
+        assertEquals(0, fakePrayerDao.items.size)
+        assertTrue(additionalLocalDataCleared)
 
         // Verifikasi berkas di penyimpanan privat terhapus bersih
         assertFalse(File(tempDir, OtaEngine.ACTIVE_CONTENT_FILE).exists())
@@ -129,6 +140,8 @@ class DataPurgeManagerTest {
         assertEquals(0, fakeChecklistDao.items.size)
         assertEquals(0, fakePlacesDao.items.size)
         assertEquals(0, fakeQueueDao.items.size)
+        assertEquals(0, fakePrayerDao.items.size)
+        assertTrue(additionalLocalDataCleared)
         assertFalse(File(tempDir, OtaEngine.ACTIVE_CONTENT_FILE).exists())
     }
 }
@@ -163,6 +176,26 @@ private class FakePlacesDao : PlacesDao {
     override suspend fun deletePlaceById(placeId: String): Int = if (items.remove(placeId) != null) 1 else 0
     override suspend fun deleteAllPlaces() { items.clear() }
     override suspend fun getPlacesCount(): Int = items.size
+}
+
+private class FakeUserWukufPrayerDao : UserWukufPrayerDao {
+    val items = mutableListOf<UserWukufPrayerEntity>()
+
+    override fun getAllPrayersFlow(): Flow<List<UserWukufPrayerEntity>> = flowOf(items.toList())
+    override suspend fun getAllPrayers(): List<UserWukufPrayerEntity> = items.toList()
+    override suspend fun insertPrayer(prayer: UserWukufPrayerEntity): Long {
+        items.add(prayer)
+        return prayer.id
+    }
+    override suspend fun insertPrayers(prayers: List<UserWukufPrayerEntity>): List<Long> {
+        items.addAll(prayers)
+        return prayers.map { it.id }
+    }
+    override suspend fun updatePrayer(prayer: UserWukufPrayerEntity) {}
+    override suspend fun deletePrayer(prayer: UserWukufPrayerEntity) { items.remove(prayer) }
+    override suspend fun deletePrayerById(id: Long) { items.removeAll { it.id == id } }
+    override suspend fun clearAll() { items.clear() }
+    override suspend fun updateOrder(prayers: List<UserWukufPrayerEntity>) {}
 }
 
 private class FakeLocationSyncQueueDao : LocationSyncQueueDao {

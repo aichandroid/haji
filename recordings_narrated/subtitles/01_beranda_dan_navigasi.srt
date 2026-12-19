@@ -1,0 +1,24 @@
+1
+00:00:00,300 --> 00:00:04,410
+Beranda Panduan Haji 2027
+menampilkan tanggal Hijriah,
+
+2
+00:00:04,460 --> 00:00:07,630
+jadwal Hari Arafah, dan
+progres ibadah Anda.
+
+3
+00:00:08,060 --> 00:00:10,790
+Gulir layar untuk membuka
+seluruh menu utama.
+
+4
+00:00:11,380 --> 00:00:14,000
+Tombol daya di kanan
+atas memakai konfirmasi
+
+5
+00:00:14,040 --> 00:00:16,980
+agar pelacakan tidak
+berhenti tanpa sengaja.

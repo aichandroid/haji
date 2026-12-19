@@ -48,7 +48,7 @@ fun AccuracyStatusBadge(
                 CompassAccuracyGood.copy(alpha = 0.15f),
                 CompassAccuracyGood,
                 Icons.Default.GpsFixed,
-                "AKURASI GPS BAIK$accText"
+                "Akurasi GPS baik$accText"
             )
         }
         NavigationAccuracyStatus.MODERATE -> {
@@ -57,7 +57,7 @@ fun AccuracyStatusBadge(
                 CompassAccuracyFair.copy(alpha = 0.15f),
                 CompassAccuracyFair,
                 Icons.Default.GpsFixed,
-                "AKURASI SEDANG$accText"
+                "Akurasi sedang$accText"
             )
         }
         NavigationAccuracyStatus.DEGRADED -> {
@@ -66,7 +66,7 @@ fun AccuracyStatusBadge(
                 CompassAccuracyPoor.copy(alpha = 0.15f),
                 CompassAccuracyPoor,
                 Icons.Default.GpsNotFixed,
-                "AKURASI RENDAH / DALAM GEDUNG$accText"
+                "Akurasi rendah / dalam gedung$accText"
             )
         }
         NavigationAccuracyStatus.CALIBRATION_NEEDED -> {
@@ -74,7 +74,7 @@ fun AccuracyStatusBadge(
                 StatusAmberWarning.copy(alpha = 0.18f),
                 StatusAmberWarning,
                 Icons.Default.Warning,
-                "SENSOR PERLU KALIBRASI (KETUK DI SINI)"
+                "Sensor perlu kalibrasi (ketuk untuk panduan)"
             )
         }
     }

@@ -221,4 +221,116 @@ describe("Token Exchange Protocol (FR-TRACK-001 & FR-TRACK-002)", () => {
     assert.strictEqual(loc.latitude, 21.4230);
     assert.strictEqual(loc.accuracy, 4.0);
   });
+
+  it("claimPairingToken returns last_location if target already has location in Firestore", async () => {
+    const db = new FakeFirestoreDatabase();
+    const service = new TokenService(db);
+    const now = 1779600000000;
+
+    // Target syncs location first
+    await db.updateLocation({
+      user_id: "usr_ayah_123",
+      latitude: 21.4225,
+      longitude: 39.8262,
+      accuracy: 5.0,
+      updated_at_epoch_ms: now
+    });
+
+    const tokenRes = await service.generatePairingToken("usr_ayah_123", {}, () => now);
+
+    const claimRes = await service.claimPairingToken(
+      "usr_fatimah_456",
+      {
+        token_id: tokenRes.token_id,
+        tracker_label: "Fatimah"
+      },
+      () => now + 10000
+    );
+
+    assert.strictEqual(claimRes.status, "SUCCESS");
+    assert.ok(claimRes.last_location);
+    assert.strictEqual(claimRes.last_location?.latitude, 21.4225);
+    assert.strictEqual(claimRes.last_location?.longitude, 39.8262);
+  });
+
+  it("getTrackedLocation returns location when active relation exists", async () => {
+    const db = new FakeFirestoreDatabase();
+    const service = new TokenService(db);
+    const now = 1779600000000;
+
+    // Setup active relation & target location
+    db.relations.set("rel_usr_ayah_123_usr_fatimah_456", {
+      target_uid: "usr_ayah_123",
+      tracker_uid: "usr_fatimah_456",
+      tracker_label: "Fatimah",
+      status: "ACTIVE",
+      paired_at_epoch_ms: now,
+      expires_at_epoch_ms: now + 1000000
+    });
+    db.locations.set("usr_ayah_123", {
+      user_id: "usr_ayah_123",
+      latitude: 21.4225,
+      longitude: 39.8262,
+      accuracy: 5.0,
+      updated_at_epoch_ms: now
+    });
+
+    const result = await service.getTrackedLocation("usr_fatimah_456", {
+      target_user_id: "usr_ayah_123"
+    });
+
+    assert.strictEqual(result.status, "SUCCESS");
+    assert.strictEqual(result.target_user_id, "usr_ayah_123");
+    assert.strictEqual(result.latitude, 21.4225);
+    assert.strictEqual(result.longitude, 39.8262);
+    assert.strictEqual(result.accuracy_meters, 5.0);
+  });
+
+  it("getTrackedLocation rejects when relation is not active or missing", async () => {
+    const db = new FakeFirestoreDatabase();
+    const service = new TokenService(db);
+
+    await assert.rejects(
+      async () => {
+        await service.getTrackedLocation("usr_stranger_999", {
+          target_user_id: "usr_ayah_123"
+        });
+      },
+      (err: unknown) => {
+        assert.ok(err instanceof ApiError);
+        assert.strictEqual(err.code, "TRACKING_ACCESS_REVOKED");
+        assert.strictEqual(err.httpStatus, 403);
+        return true;
+      }
+    );
+  });
+
+  it("getTrackedLocation rejects when target location is not yet available", async () => {
+    const db = new FakeFirestoreDatabase();
+    const service = new TokenService(db);
+    const now = 1779600000000;
+
+    db.relations.set("rel_usr_ayah_123_usr_fatimah_456", {
+      target_uid: "usr_ayah_123",
+      tracker_uid: "usr_fatimah_456",
+      tracker_label: "Fatimah",
+      status: "ACTIVE",
+      paired_at_epoch_ms: now,
+      expires_at_epoch_ms: now + 1000000
+    });
+
+    await assert.rejects(
+      async () => {
+        await service.getTrackedLocation("usr_fatimah_456", {
+          target_user_id: "usr_ayah_123"
+        });
+      },
+      (err: unknown) => {
+        assert.ok(err instanceof ApiError);
+        assert.strictEqual(err.code, "INVALID_ARGUMENT");
+        assert.strictEqual(err.httpStatus, 404);
+        return true;
+      }
+    );
+  });
 });

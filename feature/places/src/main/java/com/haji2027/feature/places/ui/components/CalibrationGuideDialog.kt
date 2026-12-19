@@ -129,7 +129,7 @@ fun CalibrationGuideDialog(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = "SAYA SUDAH MENGERTI",
+                    text = "Saya Mengerti",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = SurfaceWhite

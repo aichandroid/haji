@@ -88,6 +88,30 @@ fun ActivityCard(
             )
         }
 
+        // Penghitung Manasik (Tawaf, Sa'i, atau Pilihan Keduanya)
+        val hasTawaf = ManasikCounterLogic.isTawafActivity(activity.activityId, activity.title)
+        val stepsCombinedText = activity.steps.joinToString(" ") { it.instruction }
+        val hasSai = ManasikCounterLogic.isSaiActivity(activity.activityId, activity.title, stepsCombinedText)
+
+        if (hasTawaf && hasSai) {
+            DualManasikCounter(
+                activityId = activity.activityId,
+                modifier = Modifier.padding(vertical = HajjDimens.SpaceExtraSmall)
+            )
+        } else if (hasTawaf) {
+            ManasikCounterCard(
+                type = CounterType.TAWAF,
+                activityId = activity.activityId,
+                modifier = Modifier.padding(vertical = HajjDimens.SpaceExtraSmall)
+            )
+        } else if (hasSai) {
+            ManasikCounterCard(
+                type = CounterType.SAI,
+                activityId = activity.activityId,
+                modifier = Modifier.padding(vertical = HajjDimens.SpaceExtraSmall)
+            )
+        }
+
         // Daftar Langkah-Langkah di dalam Aktivitas
         Column(
             modifier = Modifier.fillMaxWidth(),

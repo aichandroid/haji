@@ -18,7 +18,7 @@ class HajjSearchIndexerTest {
         assertTrue("Asset file content_v1.0.0.json must exist", assetFile.exists())
 
         val jsonString = assetFile.readText()
-        val contentPackage = HajjContentParser.parse(jsonString)
+        val contentPackage = HajjContentParser.parseJson(jsonString).getOrThrow()
 
         val indexList = HajjSearchIndexer.buildIndex(contentPackage)
 

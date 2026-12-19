@@ -72,6 +72,25 @@ export interface ClaimTokenResponse {
   target_user_id: string;
   paired_at_epoch_ms: number;
   message: string;
+  last_location?: {
+    latitude: number;
+    longitude: number;
+    accuracy_meters: number;
+    updated_at_epoch_ms: number;
+  };
+}
+
+export interface GetTrackedLocationRequest {
+  target_user_id: string;
+}
+
+export interface GetTrackedLocationResponse {
+  status: "SUCCESS";
+  target_user_id: string;
+  latitude: number;
+  longitude: number;
+  accuracy_meters: number;
+  updated_at_epoch_ms: number;
 }
 
 export interface RevokeAccessRequest {

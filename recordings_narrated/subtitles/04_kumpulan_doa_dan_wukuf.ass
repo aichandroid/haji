@@ -1,0 +1,32 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,44,&H00FFFFFF,&H000000FF,&H382A1B0F,&H00000000,-1,0,0,0,100,100,0,0,3,12,0,2,64,64,225,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:02.00,0:00:06.65,Default,,0,0,0,,Buka menu Kumpulan Doa dan Zikir\Nuntuk mencari bacaan haji dan umrah.
+Dialogue: 0,0:00:06.82,0:00:09.32,Default,,0,0,0,,Saring kategori seperti\NThawaf dan Sa'i,
+Dialogue: 0,0:00:09.36,0:00:12.53,Default,,0,0,0,,lalu ketuk kartu doa untuk\Nmelihat teks lengkapnya.
+Dialogue: 0,0:00:13.04,0:00:16.32,Default,,0,0,0,,Anda dapat memperbesar huruf\Nlewat tombol Besar Lansia,
+Dialogue: 0,0:00:16.36,0:00:20.18,Default,,0,0,0,,atau mengetik kata kunci seperti\Nzamzam di kolom pencarian
+Dialogue: 0,0:00:20.22,0:00:22.40,Default,,0,0,0,,untuk menemukan doa secara cepat.
+Dialogue: 0,0:00:40.00,0:00:41.92,Default,,0,0,0,,Berikutnya, buka Daftar Doa Saya
+Dialogue: 0,0:00:41.96,0:00:44.75,Default,,0,0,0,,untuk menyusun rangkaian\Ndoa wukuf pribadi.
+Dialogue: 0,0:00:45.10,0:00:50.21,Default,,0,0,0,,Ketuk Muat Rekomendasi Doa Arafah agar\Ndoa sunah langsung terisi otomatis.
+Dialogue: 0,0:00:50.38,0:00:54.39,Default,,0,0,0,,Anda juga bisa menambahkan hajat\Npribadi lewat tombol Tambah Doa,
+Dialogue: 0,0:00:54.58,0:00:57.03,Default,,0,0,0,,mengisi judul dan isi\Ndoa untuk orang tua,
+Dialogue: 0,0:00:57.52,0:00:59.40,Default,,0,0,0,,lalu menyimpannya ke dalam daftar.
+Dialogue: 0,0:01:15.00,0:01:18.65,Default,,0,0,0,,Atur urutan bacaan memakai\Ntombol panah naik atau turun.
+Dialogue: 0,0:01:18.74,0:01:23.06,Default,,0,0,0,,Setelah selesai, ketuk Mulai Baca\NDoa Wukuf untuk masuk ke Mode Fokus,
+Dialogue: 0,0:01:23.26,0:01:26.59,Default,,0,0,0,,lalu tekan A+ bila ingin\Nmemperbesar tulisan.
+Dialogue: 0,0:01:34.00,0:01:35.72,Default,,0,0,0,,Ketuk Lanjut ke Doa Berikutnya
+Dialogue: 0,0:01:35.76,0:01:39.57,Default,,0,0,0,,untuk membaca seluruh daftar\Nsatu per satu tanpa gangguan.
+Dialogue: 0,0:01:40.08,0:01:43.58,Default,,0,0,0,,Saat satu putaran selesai,\Nmuncul layar Alhamdulillah
+Dialogue: 0,0:01:43.62,0:01:48.26,Default,,0,0,0,,dengan tombol Ulangi dari Awal untuk\Nmemulai putaran kedua dengan tenang.

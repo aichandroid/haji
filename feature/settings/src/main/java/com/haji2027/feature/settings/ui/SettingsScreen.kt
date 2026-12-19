@@ -1,5 +1,7 @@
 package com.haji2027.feature.settings.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Close
@@ -25,6 +28,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,9 +40,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,6 +67,9 @@ import com.haji2027.core.designsystem.theme.TypographyElderlyTitle
 import com.haji2027.feature.settings.battery.BatteryWhitelistCard
 import com.haji2027.feature.settings.ota.ContentSource
 
+// URL HTTPS publik resmi Kebijakan Privasi aplikasi
+const val PRIVACY_POLICY_URL = "https://hadis.aismu.my.id/privacy-policy"
+
 /**
  * Layar Pengaturan & Pembaruan Materi Manasik Over-The-Air (OTA) dengan verifikasi hash SHA-256.
  */
@@ -66,10 +77,13 @@ import com.haji2027.feature.settings.ota.ContentSource
 fun SettingsScreen(
     viewModel: OtaViewModel,
     purgeViewModel: com.haji2027.feature.settings.purge.PurgeViewModel? = null,
+    onNavigateToEmergency: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
+    var showPrivacyFallbackDialog by remember { mutableStateOf(false) }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -83,7 +97,7 @@ fun SettingsScreen(
         ) {
             // Header Bar
             Text(
-                text = "PENGATURAN & PEMBARUAN",
+                text = "Pengaturan & Pembaruan",
                 style = TypographyElderlyTitle.copy(fontSize = 24.sp),
                 color = PrimaryDarkNavy
             )
@@ -138,80 +152,6 @@ fun SettingsScreen(
                 }
                 Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
             }
-
-            // Kartu Status Materi Aktif Saat Ini
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(HajjDimens.CardCornerRadius))
-                    .background(SurfaceWhite)
-                    .border(1.dp, BorderSubtle, RoundedCornerShape(HajjDimens.CardCornerRadius))
-                    .padding(HajjDimens.SpaceMedium)
-            ) {
-                Column {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = "Materi Manasik Aktif:",
-                            style = TypographyElderlyBody.copy(fontWeight = FontWeight.Bold),
-                            color = PrimaryDarkNavy
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(
-                                    if (uiState.contentSource == ContentSource.OTA_OVERLAY) AccentHajjGreen.copy(alpha = 0.15f)
-                                    else PrimaryTrustBlue.copy(alpha = 0.15f)
-                                )
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "Versi ${uiState.currentVersion}",
-                                style = TypographyElderlyBody.copy(
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = if (uiState.contentSource == ContentSource.OTA_OVERLAY) AccentHajjGreen else PrimaryTrustBlue
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = if (uiState.contentSource == ContentSource.OTA_OVERLAY) {
-                            "Lapisan Aktif: Layer 2 (Pembaruan OTA Terverifikasi)"
-                        } else {
-                            "Lapisan Aktif: Layer 1 (Materi Bawaan APK)"
-                        },
-                        style = TypographyElderlyBody.copy(fontSize = 15.sp),
-                        color = MutedTextSlate
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Lock,
-                            contentDescription = null,
-                            tint = AccentHajjGreen,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Integritas Kriptografis: Terverifikasi SHA-256",
-                            style = TypographyElderlyBody.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-                            color = AccentHajjGreen
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(HajjDimens.SpaceLarge))
 
             // Status & Hasil Pengecekan OTA
             when (val status = uiState.status) {
@@ -326,7 +266,7 @@ fun SettingsScreen(
                                 Icon(Icons.Default.CloudDownload, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "UNDUH & TERAPKAN PEMBARUAN",
+                                    text = "Unduh & Terapkan Pembaruan",
                                     style = TypographyButton
                                 )
                             }
@@ -440,53 +380,69 @@ fun SettingsScreen(
                 }
             }
 
-            // Tombol Aksi Utama Pengecekan
-            Column(
-                verticalArrangement = Arrangement.spacedBy(HajjDimens.TouchTargetGap),
-                modifier = Modifier.fillMaxWidth()
+            // Bagian Nomor Kontak Darurat Kloter & Maktab
+            Spacer(modifier = Modifier.height(HajjDimens.SpaceExtraLarge))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(HajjDimens.CardCornerRadius),
+                color = SurfaceWhite,
+                border = androidx.compose.foundation.BorderStroke(1.dp, BorderSubtle)
             ) {
-                Button(
-                    onClick = { viewModel.checkForUpdate() },
-                    enabled = uiState.status !is OtaStatus.Checking && uiState.status !is OtaStatus.DownloadingAndVerifying,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(HajjDimens.MinTouchTargetSize),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryTrustBlue),
-                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                Column(
+                    modifier = Modifier.padding(HajjDimens.SpaceMedium),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(HajjDimens.IconSmall)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "PERIKSA PEMBARUAN MATERI",
-                        style = TypographyButton
-                    )
-                }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = BackgroundSoftSky,
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Call,
+                                    contentDescription = null,
+                                    tint = AccentHajjGreen,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
 
-                // Tombol Rollback jika sedang menggunakan Layer 2
-                if (uiState.contentSource == ContentSource.OTA_OVERLAY) {
-                    OutlinedButton(
-                        onClick = { viewModel.rollbackToBundled() },
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Nomor Kontak Darurat Kloter",
+                                style = TypographyElderlyTitle.copy(fontSize = 18.sp),
+                                color = PrimaryDarkNavy
+                            )
+                            Text(
+                                text = "Daftar nomor darurat Saudi, PPIH, dan kontak rombongan",
+                                style = TypographyElderlyBody.copy(fontSize = 14.sp),
+                                color = MutedTextSlate
+                            )
+                        }
+                    }
+
+                    Button(
+                        onClick = onNavigateToEmergency,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(HajjDimens.MinTouchTargetSize),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusAmberWarning),
-                        shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                        colors = ButtonDefaults.buttonColors(containerColor = AccentHajjGreen),
+                        shape = RoundedCornerShape(12.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Restore,
+                            imageVector = Icons.Default.Call,
                             contentDescription = null,
-                            tint = StatusAmberWarning,
-                            modifier = Modifier.size(HajjDimens.IconSmall)
+                            modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "KEMBALIKAN KE MATERI BAWAAN",
-                            style = TypographyButton,
-                            color = StatusAmberWarning
+                            text = "Buka Kontak Darurat",
+                            style = TypographyButton.copy(fontSize = 16.sp),
+                            color = SurfaceWhite
                         )
                     }
                 }
@@ -496,11 +452,116 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(HajjDimens.SpaceExtraLarge))
             BatteryWhitelistCard()
 
+            // Bagian Kebijakan Privasi & Transparansi Data
+            Spacer(modifier = Modifier.height(HajjDimens.SpaceExtraLarge))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(HajjDimens.CardCornerRadius),
+                color = SurfaceWhite,
+                border = androidx.compose.foundation.BorderStroke(1.dp, BorderSubtle)
+            ) {
+                Column(
+                    modifier = Modifier.padding(HajjDimens.SpaceMedium),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = BackgroundSoftSky,
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Lock,
+                                    contentDescription = null,
+                                    tint = PrimaryTrustBlue,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Kebijakan Privasi",
+                                style = TypographyElderlyTitle.copy(fontSize = 18.sp),
+                                color = PrimaryDarkNavy
+                            )
+                            Text(
+                                text = "Penjelasan penggunaan data lokasi GPS, kamera QR, dan penyimpanan lokal",
+                                style = TypographyElderlyBody.copy(fontSize = 14.sp),
+                                color = MutedTextSlate
+                            )
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            try {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL))
+                                context.startActivity(intent)
+                            } catch (_: Throwable) {
+                                showPrivacyFallbackDialog = true
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(HajjDimens.MinTouchTargetSize),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = PrimaryTrustBlue,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Buka Kebijakan Privasi",
+                            style = TypographyButton.copy(fontSize = 16.sp),
+                            color = PrimaryDarkNavy
+                        )
+                    }
+                }
+            }
+
             // Bagian Hak Subjek Data: Pembersihan Total (Right to be Forgotten - TASK-18)
             if (purgeViewModel != null) {
                 Spacer(modifier = Modifier.height(HajjDimens.SpaceExtraLarge))
                 PurgeDataSection(viewModel = purgeViewModel)
             }
         }
+    }
+
+    if (showPrivacyFallbackDialog) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyFallbackDialog = false },
+            title = {
+                Text(
+                    text = "Kebijakan Privasi",
+                    style = TypographyElderlyTitle,
+                    color = PrimaryDarkNavy
+                )
+            },
+            text = {
+                Text(
+                    text = "Panduan Haji 2027 menyimpan doa, tempat tersimpan, dan ceklis ibadah secara lokal di perangkat Anda. Lokasi GPS hanya dikirim ke server Firebase ketika Anda mengaktifkan pelacakan keluarga lewat kode QR, dan kamera hanya memindai QR secara lokal. Baca selengkapnya di $PRIVACY_POLICY_URL.",
+                    style = TypographyElderlyBody,
+                    color = MutedTextSlate
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = { showPrivacyFallbackDialog = false },
+                    modifier = Modifier.height(HajjDimens.MinTouchTargetSize),
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryTrustBlue),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Tutup", style = TypographyButton, color = SurfaceWhite)
+                }
+            }
+        )
     }
 }

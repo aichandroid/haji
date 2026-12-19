@@ -8,6 +8,7 @@ import com.haji2027.core.model.HijriDateModel
  */
 data class HomeUiState(
     val isLoading: Boolean = true,
+    val allDays: List<HajjDay> = emptyList(),
     val hijriDate: HijriDateModel? = null,
     val hijriDateFormatted: String = "",
     val gregorianDateFormatted: String = "",
@@ -18,7 +19,8 @@ data class HomeUiState(
     val progressPercentage: Int = 0,
     val isOfflineReady: Boolean = true,
     val appliedOffsetDays: Int = 0,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val completedStepIds: Set<String> = emptySet()
 ) {
     val progressFraction: Float
         get() = if (totalStepsToday > 0) completedStepsToday.toFloat() / totalStepsToday.toFloat() else 0f

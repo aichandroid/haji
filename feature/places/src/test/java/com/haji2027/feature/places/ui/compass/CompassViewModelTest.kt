@@ -260,7 +260,7 @@ class CompassViewModelTest {
             _orientationFlow.value = orientation
         }
 
-        override fun observeOrientation(): Flow<CompassOrientation> =
+        override fun observeOrientation(declinationDegrees: Float): Flow<CompassOrientation> =
             _orientationFlow.filterNotNull()
     }
 }

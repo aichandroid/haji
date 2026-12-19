@@ -1,0 +1,100 @@
+1
+00:00:02,000 --> 00:00:04,200
+Buka tab Tempat Saya
+untuk menandai lokasi
+
+2
+00:00:04,240 --> 00:00:07,010
+penting seperti pintu
+masjid atau hotel.
+
+3
+00:00:07,700 --> 00:00:10,540
+Ketuk Tandai Tempat Ini,
+lalu tunggu beberapa detik
+
+4
+00:00:10,580 --> 00:00:12,960
+hingga aplikasi
+mengumpulkan sampel sinyal
+
+5
+00:00:13,000 --> 00:00:15,710
+dan mengunci titik
+GPS dengan akurat.
+
+6
+00:00:16,240 --> 00:00:19,370
+Isi nama tempat seperti
+Pintu 1 King Abdulaziz,
+
+7
+00:00:19,410 --> 00:00:24,400
+pilih kategori Pintu, tambahkan catatan
+singkat, lalu tekan Simpan Tempat.
+
+8
+00:00:37,000 --> 00:00:38,920
+Saat Anda berjalan menjauh,
+
+9
+00:00:38,960 --> 00:00:42,950
+jarak garis lurus menuju pintu
+otomatis terhitung di kartu lokasi.
+
+10
+00:00:43,260 --> 00:00:46,470
+Ulangi langkah yang sama
+untuk menyimpan lokasi kedua,
+
+11
+00:00:46,700 --> 00:00:50,050
+misalnya Hotel Dar Al Tawhid
+dengan kategori Hotel,
+
+12
+00:00:50,300 --> 00:00:51,810
+lalu tekan Simpan Tempat.
+
+13
+00:01:04,000 --> 00:01:08,510
+Gunakan tombol kategori di atas untuk
+menyaring daftar tempat tersimpan.
+
+14
+00:01:08,780 --> 00:01:12,270
+Ketuk Menuju Tempat untuk
+membuka panduan panah kompas.
+
+15
+00:01:12,600 --> 00:01:16,170
+Panah hijau berputar otomatis
+mengikuti arah ponsel Anda,
+
+16
+00:01:16,580 --> 00:01:19,760
+disertai jarak garis
+lurus sekitar 170 meter
+
+17
+00:01:19,800 --> 00:01:24,120
+dan peringatan agar tetap
+mewaspadai jalur jalan kaki.
+
+18
+00:01:32,500 --> 00:01:36,390
+Di bawah kompas tampil catatan
+lokasi dan tombol Kalibrasi.
+
+19
+00:01:36,780 --> 00:01:38,830
+Jika panah terganggu medan magnet,
+
+20
+00:01:39,140 --> 00:01:41,040
+ketuk Kalibrasi lalu ayunkan ponsel
+
+21
+00:01:41,080 --> 00:01:43,900
+membentuk angka delapan
+sebanyak tiga kali.

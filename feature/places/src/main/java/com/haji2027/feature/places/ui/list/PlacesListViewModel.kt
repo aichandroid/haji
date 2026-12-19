@@ -66,9 +66,13 @@ class PlacesListViewModel(
     private fun observeLiveLocation() {
         locationProvider?.let { provider ->
             viewModelScope.launch {
-                provider.requestLocationUpdates(intervalMs = 2000L).collect { sample ->
-                    _uiState.update { it.copy(currentGpsLocation = sample) }
-                }
+                try {
+                    provider.requestLocationUpdates(intervalMs = 2000L).collect { sample ->
+                        _uiState.update { it.copy(currentGpsLocation = sample) }
+                    }
+                } catch (_: SecurityException) {
+                    // Izin belum diberikan oleh pengguna
+                } catch (_: Throwable) {}
             }
         }
     }

@@ -1,11 +1,11 @@
 {
-  "$schema": "https://panduanhaji2027.org/schemas/content-v1.json",
+  "$schema": "./schema/hajj_content_package.schema.json",
   "version": "1.0.0",
-  "revision_date": "2026-10-24",
-  "approved_by": "Ustadz Pembimbing Rombongan",
+  "revision_date": "2026-10-30",
+  "approved_by": "Tim Bimbingan Ibadah Haji Terpadu",
   "hajj_year": 1448,
   "hajj_type_primary": "TAMATTU",
-  "notes": "Disusun secara otentik dari 8 ringkasan materi haji dan umrah. Menyajikan pilihan rombongan dengan catatan 10 titik perbedaan fikih.",
+  "notes": "Materi panduan manasik haji dan umrah revisi selaras dengan dokumen ringkasan-revisi.md. Seluruh perbedaan pendapat diselaraskan merujuk pada fatwa dan panduan manasik terpercaya dengan ketetapan yang konsisten.",
   "days": [
     {
       "day_id": "day_before_departure",
@@ -13,19 +13,51 @@
       "hijri_month": 11,
       "title": "Sebelum Berangkat — Persiapan Hati, Tobat, dan Badal",
       "location": "Tanah Air",
-      "summary": "Memahami hakikat haji mabrur, membersihkan hati dari riya dan ujub, menyelesaikan hak sesama manusia, serta memperbarui tobat.",
+      "summary": "Memahami kewajiban dan keutamaan haji, meluruskan niat semata-mata mencari rida Allah, memperbarui tobat dan menyelesaikan hak sesama manusia, meneladani haji Nabi ﷺ, serta menjaga kekompakan rombongan.",
       "activities": [
         {
-          "activity_id": "act_prep_heart",
+          "activity_id": "act_prep_kewajiban_keutamaan",
           "sequence_order": 1,
-          "title": "Persiapan Hati dan Keikhlasan Niat",
+          "title": "Kewajiban Haji, Kemampuan, Badal, dan Keutamaan Besar",
           "ruling_category": "WAJIB",
-          "time_window": "Sebelum keberangkatan ke asrama haji",
+          "time_window": "Sebelum keberangkatan dari Tanah Air",
+          "location_notes": "Tanah Air / Tempat Tinggal Jemaah",
           "steps": [
             {
               "step_id": "step_prep_01",
               "order": 1,
-              "instruction": "Ikhlaskan niat semata-mata mencari ridha Allah, bukan gelar, status sosial, atau pujian orang lain.",
+              "instruction": "Memahami kewajiban haji yang berlaku bagi setiap muslim yang telah balig dan memiliki kemampuan (finansial dan fisik). Menyadari bahwa keberangkatan semata-mata karena kehendak dan undangan Allah. Haji atau umrah dapat dibadalkan untuk orang tua yang telah meninggal dunia dan belum pernah melaksanakannya.",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_prep_02",
+              "order": 2,
+              "instruction": "Menghayati keutamaan haji dan umrah: termasuk amalan paling utama setelah iman dan jihad. Haji mabrur tidak memiliki balasan selain surga dan menghapuskan dosa hingga bersih seperti baru dilahirkan. Haji merupakan bentuk jihad bagi lansia, perempuan, dan orang yang lemah secara fisik, serta menjauhkan kefakiran dan dosa.",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_prep_03",
+              "order": 3,
+              "instruction": "Meyakini pahala berlipat pada setiap langkah perjalanan, kendaraan yang digunakan, serta nafkah biaya yang dikeluarkan. Jemaah adalah tamu Allah yang memenuhi panggilan-Nya sehingga doa-doanya dikabulkan.",
+              "prohibitions": [],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_prep_hati_tobat",
+          "sequence_order": 2,
+          "title": "Persiapan Hati, Keikhlasan Niat, dan Tobat Nasuha",
+          "ruling_category": "WAJIB",
+          "time_window": "Masa persiapan sebelum keberangkatan",
+          "location_notes": "Tanah Air",
+          "steps": [
+            {
+              "step_id": "step_prep_04",
+              "order": 1,
+              "instruction": "Meluruskan niat (Innamal a'malu bin niyat): niatkan ibadah murni mencari rida Allah, bukan untuk mengejar pujian, gelar, status sosial, atau pengakuan masyarakat. Menjauhkan diri dari rasa bangga diri (ujub) dan sadar bahwa haji adalah ibadah individual di hadapan Allah.",
               "prohibitions": [
                 "riya",
                 "ujub",
@@ -34,11 +66,58 @@
               "readings": []
             },
             {
-              "step_id": "step_prep_02",
+              "step_id": "step_prep_05",
               "order": 2,
-              "instruction": "Menyelesaikan hak sesama manusia: memohon maaf kepada orang yang pernah dirugikan atau disakiti, melunasi utang, dan mengembalikan amanah.",
+              "instruction": "Menjalankan empat syarat tobat nasuha: menyesali dosa di masa lalu, berhenti seketika dari perbuatan dosa, bertekad kuat tidak mengulanginya, serta menyelesaikan hak sesama manusia dengan meminta maaf langsung kepada orang yang pernah disakiti, dirugikan, atau dizalimi.",
               "prohibitions": [
-                "zalim"
+                "menunda tobat",
+                "meremehkan hak sesama"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_prep_06",
+              "order": 3,
+              "instruction": "Menyiapkan ketahanan mental menghadapi kesulitan safar, kelelahan fisik, cuaca ekstrem, dan kepadatan jemaah. Menjaga hati dari prasangka buruk dan memohon perlindungan dari kesyirikan yang disadari maupun tidak disadari.",
+              "prohibitions": [
+                "berburuk sangka kepada Allah",
+                "mengeluh berlebihan"
+              ],
+              "readings": [
+                {
+                  "reading_id": "read_doa_syirik",
+                  "title": "Doa Perlindungan dari Kesyirikan",
+                  "arabic_text": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُشْرِكَ بِكَ وَأَنَا أَعْلَمُ، وَأَسْتَغْفِرُكَ لِمَا لَا أَعْلَمُ",
+                  "latin_transliteration": "Allahumma inni a'udzu bika an usyrika bika wa ana a'lamu, wa astaghfiruka lima la a'lamu",
+                  "translation_id": "Ya Allah, sesungguhnya aku berlindung kepada-Mu dari menyekutukan-Mu sedangkan aku mengetahuinya, dan aku memohon ampun kepada-Mu atas apa yang tidak aku ketahui.",
+                  "source_ref": "HR. Ahmad (4/403), dinilai sahih oleh Syaikh Al-Albani dalam Shahih At-Targhib"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "activity_id": "act_prep_sunnah_rombongan",
+          "sequence_order": 3,
+          "title": "Meneladani Sunnah Nabi ﷺ dan Menjaga Kekompakan Rombongan",
+          "ruling_category": "SUNAH",
+          "time_window": "Selama persiapan dan pelepasan kloter",
+          "location_notes": "Asrama Haji / Embarkasi",
+          "steps": [
+            {
+              "step_id": "step_prep_07",
+              "order": 1,
+              "instruction": "Mempelajari manasik Nabi Muhammad ﷺ dari hadits Jabir bin Abdillah radhiyallahu 'anhu (Haji Wada' 10 H) dengan semangat ittiba' (mengikuti sunnah beliau secara utuh). Mengutamakan kebersamaan dengan pembimbing dan orang berilmu selama safar.",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_prep_08",
+              "order": 2,
+              "instruction": "Membangun kekompakan dan ukhuwah rombongan: menganggap sesama jemaah sebagai keluarga, saling membantu, memberi kelonggaran kepada lansia atau jemaah yang memiliki keterbatasan fisik, serta tidak egois dalam memanfaatkan fasilitas.",
+              "prohibitions": [
+                "egois",
+                "membuat perselisihan dalam rombongan"
               ],
               "readings": []
             }
@@ -51,64 +130,148 @@
       "hijri_day": 0,
       "hijri_month": 11,
       "title": "Persiapan Ihram, Miqat, dan Perjalanan ke Makkah",
-      "location": "Bir Ali / Pesawat Udara",
-      "summary": "Mandi sunah ihram, mengenakan pakaian ihram, berniat umrah di miqat makani, membaca talbiah, dan menjauhi seluruh larangan ihram.",
+      "location": "Madinah / Miqat Bir Ali (Zulhulaifah) / Bandara Jeddah",
+      "summary": "Memahami waktu haji dan keutamaan Haji Tamattu', melaksanakan sunah sebelum ihram, mengambil miqat makani, melafazkan niat dan talbiah, serta mematuhi seluruh larangan ihram.",
       "activities": [
         {
-          "activity_id": "act_miqat_niat",
+          "activity_id": "act_waktu_jenis_haji",
           "sequence_order": 1,
-          "title": "Mengambil Miqat dan Niat Ihram Umrah",
-          "ruling_category": "RUKUN",
-          "time_window": "Di Bir Ali (Zulhulaifah) atau di atas pesawat sebelum melintasi garis miqat",
+          "title": "Waktu Haji dan Keutamaan Haji Tamattu'",
+          "ruling_category": "SUNAH",
+          "time_window": "Sebelum keberangkatan ke miqat",
+          "location_notes": "Madinah / Bandara",
+          "steps": [
+            {
+              "step_id": "step_miqat_jenis",
+              "order": 1,
+              "instruction": "Mengetahui bulan haji (Syawal, Zulkaidah, Zulhijah) dan puncak pelaksanaannya pada 8–13 Zulhijah (hari wajib: 9, 10, 11, 12 Zulhijah). Bagi jemaah yang tidak membawa hewan hadyu dari tempat asal, Haji Tamattu' (umrah terlebih dahulu lalu bertahalul, kemudian berihram haji pada 8 Zulhijah) adalah jenis haji yang paling afdal sesuai anjuran dan perintah Rasulullah ﷺ kepada para sahabat saat Haji Wada'.",
+              "prohibitions": [],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_sunah_sebelum_ihram",
+          "sequence_order": 2,
+          "title": "Sunah dan Persiapan Fisik Sebelum Berniat Ihram",
+          "ruling_category": "SUNAH",
+          "time_window": "Sebelum memasuki titik miqat",
+          "location_notes": "Hotel di Madinah / Asrama Haji / Bandara",
+          "steps": [
+            {
+              "step_id": "step_miqat_kebersihan",
+              "order": 1,
+              "instruction": "Membersihkan fisik: memotong kuku, mencukur bulu ketiak dan kemaluan, serta merapikan kumis bagi laki-laki. Mandi sunah ihram bagi laki-laki maupun perempuan (termasuk perempuan yang sedang haid, nifas, atau istihadhah tetap disunahkan mandi ihram).",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_miqat_pakaian",
+              "order": 2,
+              "instruction": "Mengenakan pakaian ihram: laki-laki memakai dua lembar kain ihram (izar dan rida') tanpa mengenakan pakaian berjahit yang membentuk tubuh (tanpa baju, celana dalam, atau kaus kaki) serta menjaga pusar hingga lutut tetap tertutup. Perempuan memakai pakaian syar'i biasa yang menutup seluruh aurat tanpa memakai cadar khusus (niqab) dan sarung tangan. Boleh memakai minyak wangi pada badan sebelum berniat ihram.",
+              "prohibitions": [],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_miqat_niat",
+          "sequence_order": 3,
+          "title": "Mengambil Miqat Makani dan Niat Ihram Umrah",
+          "ruling_category": "WAJIB",
+          "time_window": "Di titik Miqat Zulhulaifah (Bir Ali) atau di atas pesawat sebelum melintasi Yalamlam/Jeddah",
+          "location_notes": "Miqat Makani",
           "steps": [
             {
               "step_id": "step_miqat_01",
               "order": 1,
-              "instruction": "Mandi sunah ihram, memotong kuku, dan mengenakan pakaian ihram (laki-laki 2 lembar kain tanpa jahitan membentuk tubuh; perempuan pakaian menutup aurat tanpa cadar/sarung tangan).",
-              "prohibitions": [
-                "pakaian_berjahit_pria",
-                "tutup_kepala_pria",
-                "cadar_sarung_tangan_wanita"
-              ],
+              "instruction": "Memastikan diri telah berniat ihram di miqat makani (Zulhulaifah/Bir Ali bagi jemaah gelombang 1 dari Madinah, atau di atas pesawat udara sekitar 30 menit sebelum mendarat di Jeddah bagi jemaah gelombang 2). Bersuci/wudu bukan syarat sah ihram.",
+              "prohibitions": [],
               "readings": []
             },
             {
               "step_id": "step_miqat_02",
               "order": 2,
-              "instruction": "Berniat ihram umrah untuk haji Tamattu' saat kendaraan mulai bergerak meninggalkan miqat.",
+              "instruction": "Melafazkan niat ihram umrah di kendaraan saat mulai bergerak meninggalkan miqat. Jika jemaah sakit atau khawatir terhalang rintangan selama perjalanan, dianjurkan mengucapkan syarat (isytirat) agar boleh bertahalul jika terhalang.",
+              "prohibitions": [],
               "readings": [
                 {
                   "reading_id": "read_niat_umrah",
-                  "title": "Lafaz Niat Umrah",
-                  "arabic_text": "لَبَّيْكَ اللَّهُمَّ عُمْرَةً",
-                  "latin_transliteration": "Labbaika Allahumma 'umratan.",
-                  "translation_id": "Aku penuhi panggilan-Mu ya Allah untuk melaksanakan umrah.",
-                  "source_ref": "HR. Bukhari & Muslim (Rujukan: Muslim.or.id & Rumaysho.com)"
+                  "title": "Lafaz Niat Umrah Tamattu'",
+                  "arabic_text": "لَبَّيْكَ اللَّهُمَّ عُمْرَةً",
+                  "latin_transliteration": "Labbaika Allahumma 'umratan",
+                  "translation_id": "Aku penuhi panggilan-Mu, ya Allah, untuk melaksanakan umrah.",
+                  "source_ref": "HR. Muslim no. 1218"
                 },
                 {
                   "reading_id": "read_isytirat",
                   "title": "Doa Isytirat (Bagi Jemaah yang Khawatir Terhalang/Sakit)",
-                  "arabic_text": "اللَّهُمَّ مَحِلِّي حَيْثُ حَبَسْتَنِي",
-                  "latin_transliteration": "Allahumma mahilli haitsu habastani.",
-                  "translation_id": "Ya Allah, tempat tahalulku adalah di mana saja Engkau menahanku.",
-                  "source_ref": "HR. Bukhari no. 5089 & Muslim no. 1207 (Rujukan: Rumaysho.com & Yufid.com)"
+                  "arabic_text": "اللَّهُمَّ مَحِلِّي حَيْثُ حَبَسْتَنِي",
+                  "latin_transliteration": "Allahumma mahilli haitsu habastani",
+                  "translation_id": "Ya Allah, tempat tahalulku adalah di mana Engkau menahanku/menghalangiku.",
+                  "source_ref": "HR. Bukhari no. 5089, Muslim no. 1207"
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "activity_id": "act_talbiah_larangan",
+          "sequence_order": 4,
+          "title": "Talbiah Perjalanan dan Menjaga Larangan Ihram",
+          "ruling_category": "WAJIB",
+          "time_window": "Sepanjang perjalanan dari miqat menuju Makkah Al-Mukarramah",
+          "location_notes": "Bus Perjalanan Makkah",
+          "steps": [
             {
               "step_id": "step_miqat_03",
-              "order": 3,
-              "instruction": "Memperbanyak bacaan talbiah selama perjalanan menuju Makkah dengan suara dikeraskan bagi laki-laki.",
+              "order": 1,
+              "instruction": "Memperbanyak dan mengeraskan bacaan talbiah selama perjalanan menuju Makkah dengan khusyuk dan penuh penghayatan kecintaan kepada Allah.",
+              "prohibitions": [],
               "readings": [
                 {
                   "reading_id": "read_talbiah_utama",
                   "title": "Talbiah Rasulullah ﷺ",
-                  "arabic_text": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ",
-                  "latin_transliteration": "Labbaika Allahumma labbaik, labbaika laa syariika laka labbaik, innal hamda wan ni'mata laka wal mulk, laa syariika lak.",
-                  "translation_id": "Aku penuhi panggilan-Mu ya Allah, aku penuhi panggilan-Mu. Tidak ada sekutu bagi-Mu, aku penuhi panggilan-Mu. Sesungguhnya segala puji, nikmat, dan kerajaan adalah milik-Mu. Tidak ada sekutu bagi-Mu.",
-                  "source_ref": "HR. Bukhari no. 1549 & Muslim no. 19 (Rujukan: Muslim.or.id, Rumaysho.com & Almanhaj.or.id)"
+                  "arabic_text": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ",
+                  "latin_transliteration": "Labbaika Allahumma labbaik, labbaika laa syariika laka labbaik, innal hamda wan ni'mata laka wal mulk, laa syariika lak",
+                  "translation_id": "Aku penuhi panggilan-Mu, ya Allah, aku penuhi panggilan-Mu. Tidak ada sekutu bagi-Mu, aku penuhi panggilan-Mu. Sesungguhnya segala puji, nikmat, dan kerajaan adalah milik-Mu. Tidak ada sekutu bagi-Mu.",
+                  "source_ref": "HR. Bukhari no. 1549, Muslim no. 1184"
+                },
+                {
+                  "reading_id": "read_talbiah_sahabat",
+                  "title": "Tambahan Lafaz Talbiah Sahabat (Ibnu Umar)",
+                  "arabic_text": "لَبَّيْكَ لَبَّيْكَ وَسَعْدَيْكَ وَالْخَيْرُ بِيَدَيْكَ، لَبَّيْكَ وَالرَّغْبَاءُ إِلَيْكَ وَالْعَمَلُ",
+                  "latin_transliteration": "Labbaik labbaik wa sa'daik wal khoiru biyadaik, labbaik war roghbaa-u ilaika wal 'amal",
+                  "translation_id": "Aku penuhi panggilan-Mu dengan senang hati. Segala kebaikan berada di tangan-Mu. Segala harapan dan amalan hanya untuk-Mu.",
+                  "source_ref": "HR. Bukhari no. 1549, Muslim no. 19"
                 }
               ]
+            },
+            {
+              "step_id": "step_miqat_larangan_ihram",
+              "order": 2,
+              "instruction": "Mematuhi seluruh larangan ihram: dilarang memotong/mencabut rambut dan bulu badan, memotong kuku, memakai minyak wangi setelah berniat ihram, memakai pakaian berjahit membentuk tubuh bagi laki-laki (kaos, celana, pakaian dalam), menutup kepala langsung bagi laki-laki, memakai cadar khusus/sarung tangan bagi perempuan, berburu hewan darat, melangsungkan akad nikah, berkata kotor/syahwat (rafats), berbuat fasik, dan berbantah-bantahan.",
+              "prohibitions": [
+                "memotong rambut",
+                "memotong kuku",
+                "memakai wewangian",
+                "pakaian berjahit membentuk badan (pria)",
+                "menutup kepala langsung (pria)",
+                "cadar khusus dan sarung tangan (wanita)",
+                "berburu hewan darat",
+                "akad nikah",
+                "hubungan suami istri (rafats)",
+                "perbuatan dosa (fusuk)",
+                "berbantah-bantahan (jidal)"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_miqat_fidyah",
+              "order": 3,
+              "instruction": "Mengetahui hukum pelanggaran ihram: pelanggaran karena lupa/tidak sengaja/tidak tahu tidak berdosa dan tidak ada fidyah. Pelanggaran karena uzur (sakit) tidak berdosa namun wajib fidyah (pilih salah satu: puasa 3 hari, memberi makan 6 orang miskin masing-masing 1,5 kg beras, atau menyembelih seekor kambing). Hubungan suami istri sebelum tahalul membatalkan haji/umrah dan wajib menyembelih unta.",
+              "prohibitions": [],
+              "readings": []
             }
           ]
         }
@@ -119,77 +282,175 @@
       "hijri_day": 4,
       "hijri_month": 12,
       "title": "Pelaksanaan Umrah Tamattu' di Masjidil Haram",
-      "location": "Makkah / Masjidil Haram",
-      "summary": "Tawaf mengelilingi Ka'bah 7 putaran, salat sunah di belakang Maqam Ibrahim, minum air Zamzam, sa'i Safa-Marwah, dan tahalul (potong rambut).",
+      "location": "Masjidil Haram, Makkah",
+      "summary": "Menjalankan rukun umrah: tawaf 7 putaran (idtiba' dan raml bagi laki-laki), salat sunah di belakang Maqam Ibrahim, minum Zamzam, sa'i antara Safa dan Marwah, tahalul umrah, dan masa menunggu haji.",
       "activities": [
         {
           "activity_id": "act_tawaf_umrah",
           "sequence_order": 1,
-          "title": "Tawaf Umrah (7 Putaran)",
+          "title": "Tawaf Umrah (Tujuh Putaran Mengelilingi Ka'bah)",
           "ruling_category": "RUKUN",
+          "time_window": "Setiba di Makkah (waktu disesuaikan dengan kondisi fisik jemaah)",
+          "location_notes": "Mataf Masjidil Haram",
           "steps": [
             {
               "step_id": "step_tawaf_01",
               "order": 1,
-              "instruction": "Laki-laki membuka bahu kanan (Idtiba'). Memulai putaran sejajar Hajar Aswad (ditandai lampu hijau) sambil mengucap Bismillahi Allahu Akbar.",
+              "instruction": "Masuk Masjidil Haram mendahulukan kaki kanan dan membaca doa masuk masjid. Laki-laki disunahkan idtiba' (membuka pundak kanan dan meletakkan kedua ujung kain ihram di pundak kiri) khusus saat tawaf ini.",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_tawaf_02",
+              "order": 2,
+              "instruction": "Memulai putaran tawaf dari garis sudut sejajar Hajar Aswad (ditandai lampu hijau) dengan menghadap ke arahnya sambil bertakbir (Bismillahi Allahu Akbar). Jika tidak memungkinkan mencium atau menyentuh Hajar Aswad, cukup mengangkat tangan kanan memberi isyarat dari jauh tanpa mencium tangan.",
+              "prohibitions": [
+                "mencium tangan setelah isyarat",
+                "berdesak-desakan menyakiti jemaah lain",
+                "meyakini Hajar Aswad memberi manfaat/mudarat sendiri"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_tawaf_03",
+              "order": 3,
+              "instruction": "Mengelilingi Ka'bah sebanyak 7 putaran penuh melawan arah jarum jam (Ka'bah berada di sebelah kiri). Melewati bagian luar Hijir Ismail. Khusus laki-laki disunahkan raml (jalan cepat dengan langkah pendek) pada putaran 1–3 jika situasi memungkinkan, dan berjalan biasa pada putaran 4–7. Perempuan berjalan biasa pada seluruh putaran.",
+              "prohibitions": [
+                "masuk ke dalam Hijir Ismail saat tawaf",
+                "berjalan mundur"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_tawaf_04",
+              "order": 4,
+              "instruction": "Memperbanyak zikir, tilawah Al-Qur'an, dan doa bebas dengan khusyuk tanpa doa khusus per putaran. Mengusap Rukun Yamani jika memungkinkan (tanpa mencium dan tanpa isyarat jika tidak terjangkau). Membaca doa sapu jagat setiap melintas di antara Rukun Yamani hingga Hajar Aswad.",
+              "prohibitions": [
+                "mengusap dinding selain Hajar Aswad dan Rukun Yamani",
+                "mengeraskan suara doa secara berlebihan"
+              ],
               "readings": [
                 {
                   "reading_id": "read_rukun_yamani",
                   "title": "Doa Antara Rukun Yamani dan Hajar Aswad",
-                  "arabic_text": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
-                  "latin_transliteration": "Rabbana aatina fid-dunya hasanah wa fil-aakhirati hasanah wa qinaa 'adzaaban-naar.",
-                  "translation_id": "Wahai Rabb kami, berikanlah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari siksa neraka.",
-                  "source_ref": "HR. Abu Dawud no. 1892 (Rujukan: Muslim.or.id & Rumaysho.com)"
-                },
-                {
-                  "reading_id": "read_zamzam",
-                  "title": "Doa Minum Air Zamzam",
-                  "arabic_text": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا وَاسِعًا، وَشِفَاءً مِنْ كُلِّ دَاءٍ",
-                  "latin_transliteration": "Allahumma inni as-aluka 'ilman naafi'an, wa rizqan waasi'an, wa syifaa-an min kulli daa-in.",
-                  "translation_id": "Ya Allah, sungguh aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang luas, dan kesembuhan dari segala macam penyakit.",
-                  "source_ref": "HR. Ad-Daruquthni no. 238 dari Ibnu Abbas (Rujukan: Rumaysho.com & Muslim.or.id)"
+                  "arabic_text": "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+                  "latin_transliteration": "Rabbana atina fid-dunya hasanah wa fil-akhirati hasanah wa qina 'adzaban-nar",
+                  "translation_id": "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka.",
+                  "source_ref": "QS. Al-Baqarah: 201, HR. Abu Dawud no. 1892"
                 }
               ]
             }
           ]
         },
         {
-          "activity_id": "act_sai_tahalul",
+          "activity_id": "act_salat_tawaf_zamzam",
           "sequence_order": 2,
-          "title": "Sa'i dan Tahalul Umrah",
-          "ruling_category": "RUKUN",
+          "title": "Salat Dua Rakaat Setelah Tawaf dan Minum Air Zamzam",
+          "ruling_category": "SUNAH",
+          "time_window": "Segera setelah menyelesaikan tujuh putaran tawaf",
+          "location_notes": "Di belakang Maqam Ibrahim / Area Masjidil Haram",
           "steps": [
             {
-              "step_id": "step_sai_01",
+              "step_id": "step_salat_tawaf",
               "order": 1,
-              "instruction": "Mulai dari Bukit Safa menghadap kiblat, bertakbir 3 kali, membaca zikir, dan berjalan 7 lintasan hingga berakhir di Marwah.",
+              "instruction": "Menutup kembali pundak kanan dengan kain ihram. Menuju ke belakang Maqam Ibrahim (atau tempat mana saja di Masjidil Haram yang longgar) sambil membaca firman Allah QS. Al-Baqarah: 125, lalu salat sunah dua rakaat: rakaat pertama membaca surah Al-Kafirun dan rakaat kedua membaca surah Al-Ikhlas.",
+              "prohibitions": [
+                "mengusap-usap Maqam Ibrahim",
+                "menghalangi jemaah tawaf yang sedang melintas"
+              ],
               "readings": [
                 {
-                  "reading_id": "read_shofa_marwah",
-                  "title": "Zikir & Doa di Bukit Shafa dan Marwah",
-                  "arabic_text": "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",
-                  "latin_transliteration": "Laa ilaaha illallahu wahdahu laa syariika lah, lahul mulku wa lahul hamdu wa huwa 'ala kulli syai-in qadiir. Laa ilaaha illallahu wahdah, anjaza wa'dah, wa nashara 'abdah, wa hazamal ahzaaba wahdah.",
-                  "translation_id": "Tiada sesembahan yang berhak disembah selain Allah semata, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan segala pujian, dan Dia Mahakuasa atas segala sesuatu. Tiada sesembahan selain Allah semata, Dia menepati janji-Nya, menolong hamba-Nya, dan mengalahkan musuh-musuh sendirian.",
-                  "source_ref": "HR. Muslim no. 1218 (Rujukan: Almanhaj.or.id & Muslim.or.id)"
-                },
-                {
-                  "reading_id": "read_lampu_hijau_sai",
-                  "title": "Doa Saat Melewati Dua Lampu Hijau",
-                  "arabic_text": "رَبِّ اغْفِرْ وَارْحَمْ إِنَّكَ أَنْتَ الأَعَزُّ الأَكْرَمُ",
-                  "latin_transliteration": "Rabbighfir warham innaka antal a'azzul akram.",
-                  "translation_id": "Wahai Rabbku, ampunilah dan rahmatilah, sesungguhnya Engkau Mahamulia dan Mahaagung.",
-                  "source_ref": "Riwayat Ibnu Umar & Ibnu Abbas, Shahih (Rujukan: Almanhaj.or.id & Yufid.com)"
+                  "reading_id": "read_maqam_ibrahim",
+                  "title": "Bacaan Saat Menuju Maqam Ibrahim",
+                  "arabic_text": "وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى",
+                  "latin_transliteration": "Wat-takhodzuu mim maqqomi Ibroohiima musholla",
+                  "translation_id": "Dan jadikanlah sebagian maqam Ibrahim tempat salat.",
+                  "source_ref": "QS. Al-Baqarah: 125, HR. Muslim no. 1218"
                 }
               ]
             },
             {
-              "step_id": "step_tahalul_umrah",
+              "step_id": "step_minum_zamzam",
               "order": 2,
-              "instruction": "Memotong atau mencukur rambut di bukit Marwah. Laki-laki memendekkan rambut (jangan digundul habis agar tersisa untuk haji); perempuan memotong sepanjang satu ruas jari.",
-              "differences_note": {
-                "has_ikhtilaf": true,
-                "summary": "Ringkasan 7 menyatakan tahalul hukumnya wajib, sedangkan Ringkasan 3 menyatakan rukun. Seluruhnya sepakat tahalul mutlak dikerjakan untuk mengakhiri ihram umrah."
-              },
+              "instruction": "Menuju area air Zamzam, meminumnya dengan tangan kanan sambil duduk (berdiri juga diperbolehkan) menghadap kiblat, lalu berdoa memohon ilmu yang bermanfaat, rezeki yang melimpah, dan kesembuhan dari segala penyakit.",
+              "prohibitions": [],
+              "readings": [
+                {
+                  "reading_id": "read_zamzam",
+                  "title": "Doa Minum Air Zamzam",
+                  "arabic_text": "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا وَاسِعًا، وَشِفَاءً مِنْ كُلِّ دَاءٍ",
+                  "latin_transliteration": "Allahumma inni as-aluka 'ilman naafi'an, wa rizqan waasi'an, wa syifaa-an min kulli daa-in",
+                  "translation_id": "Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang luas, dan kesembuhan dari segala penyakit.",
+                  "source_ref": "HR. Ad-Daruquthni (2/288), dinilai hasan"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "activity_id": "act_sai_umrah",
+          "sequence_order": 3,
+          "title": "Sa'i Antara Safa dan Marwah (Tujuh Perjalanan)",
+          "ruling_category": "RUKUN",
+          "time_window": "Setelah salat tawaf dan minum air Zamzam",
+          "location_notes": "Mas'a (Jalur Sa'i Safa-Marwah)",
+          "steps": [
+            {
+              "step_id": "step_sai_01",
+              "order": 1,
+              "instruction": "Menuju ke Bukit Safa. Saat pertama kali mendekati Safa, membaca ayat QS. Al-Baqarah: 158. Berdiri di Bukit Safa menghadap kiblat, bertakbir tiga kali, membaca zikir tauhid tiga kali, dan disunahkan berdoa di sela-sela zikir pertama dan kedua.",
+              "prohibitions": [],
+              "readings": [
+                {
+                  "reading_id": "read_shofa_marwah",
+                  "title": "Zikir dan Doa di Bukit Safa dan Marwah",
+                  "arabic_text": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",
+                  "latin_transliteration": "Laa ilaaha illallaahu wahdahu laa syariika lah, lahul mulku wa lahul hamdu wa huwa 'alaa kulli syai-in qadiir, laa ilaaha illallaahu wahdah, anjaza wa'dah, wa nashara 'abdah, wa hazamal ahzaaba wahdah",
+                  "translation_id": "Tidak ada sesembahan yang berhak disembah selain Allah semata, tidak ada sekutu bagi-Nya. Bagi-Nya kerajaan dan bagi-Nya segala puji, dan Dia Mahakuasa atas segala sesuatu. Tidak ada sesembahan yang berhak disembah selain Allah semata, yang menepati janji-Nya, menolong hamba-Nya, dan mengalahkan golongan musuh sendirian.",
+                  "source_ref": "HR. Muslim no. 1218"
+                }
+              ]
+            },
+            {
+              "step_id": "step_sai_02",
+              "order": 2,
+              "instruction": "Berjalan dari Safa menuju Marwah (perjalanan ke-1). Khusus laki-laki disunahkan berlari-lari kecil di antara dua pilar lampu hijau sambil membaca doa ampunan. Setelah lampu hijau, kembali berjalan biasa menuju Marwah. Sesampai di Marwah, menghadap kiblat dan mengulang zikir/doa seperti di Safa. Menempuh 7 perjalanan (perjalanan ke-7 berakhir di Marwah tanpa mengulang doa).",
+              "prohibitions": [],
+              "readings": [
+                {
+                  "reading_id": "read_lampu_hijau_sai",
+                  "title": "Doa Saat Melintasi Dua Lampu Hijau Sa'i",
+                  "arabic_text": "رَبِّ اغْفِرْ وَارْحَمْ وَاعْفُ وَتَكَرَّمْ، وَتَجَاوَزْ عَمَّا تَعْلَمْ، إِنَّكَ تَعْلَمُ مَا لَا نَعْلَمْ، إِنَّكَ أَنْتَ اللَّهُ الْأَعَزُّ الْأَكْرَمُ",
+                  "latin_transliteration": "Rabbighfir warham wa'fu wa takarram, wa tajaawaz 'ammaa ta'lam, innaka ta'lamu maa laa na'lam, innaka antallaahul a'azzul akram",
+                  "translation_id": "Wahai Rabbku, ampunilah, sayangilah, maafkanlah, bermurah hatilah, dan hapuskanlah apa-apa yang Engkau ketahui. Sesungguhnya Engkau Maha Mengetahui apa yang tidak kami ketahui, dan Engkau adalah Allah Yang Mahamulia lagi Maha Pemurah.",
+                  "source_ref": "Atsar Ibnu Mas'ud dan Ibnu Umar radhiyallahu 'anhuma (Mushannaf Ibnu Abi Syaibah no. 13076)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "activity_id": "act_tahalul_umrah",
+          "sequence_order": 4,
+          "title": "Tahalul Umrah dan Masa Menunggu Waktu Haji",
+          "ruling_category": "WAJIB",
+          "time_window": "Setelah selesai perjalanan sa'i ke-7 di Bukit Marwah",
+          "location_notes": "Bukit Marwah / Hotel Transit Makkah",
+          "steps": [
+            {
+              "step_id": "step_tahalul_umrah",
+              "order": 1,
+              "instruction": "Mencukur rambut sebagai penutup umrah (tahalul). Bagi laki-laki pada haji tamattu' cukup memendekkan rambut secara merata dari berbagai bagian kepala (agar masih ada rambut untuk dicukur gundul saat haji). Bagi perempuan memotong ujung rambut sepanjang satu ruas jari.",
+              "prohibitions": [
+                "hanya memotong beberapa helai rambut saja"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_masa_menunggu",
+              "order": 2,
+              "instruction": "Setelah tahalul, seluruh larangan ihram berakhir: boleh mengenakan pakaian biasa, menggunakan wewangian, dan bergaul dengan pasangan. Jemaah beristirahat di hotel transit hingga 8 Zulhijah, memperbanyak salat di Masjidil Haram, serta menjaga stamina dan tidak memforsir diri dengan umrah sunah berulang kali yang tidak dicontohkan Nabi dan para sahabat.",
+              "prohibitions": [],
               "readings": []
             }
           ]
@@ -202,38 +463,67 @@
       "hijri_month": 12,
       "title": "8 Zulhijah — Hari Tarwiyah (Mabit di Mina)",
       "location": "Mina",
-      "summary": "Memulai ihram haji dari hotel, berniat haji, berangkat ke Mina, dan mengerjakan lima waktu salat diqasar tanpa jamak.",
+      "summary": "Mandi dan berihram haji dari penginapan di Makkah pada waktu duha, berangkat menuju Mina sebelum Zuhur, salat lima waktu diqasar tanpa jamak, dan mabit sunah di Mina.",
       "activities": [
         {
-          "activity_id": "act_tarwiyah_mina",
+          "activity_id": "act_tarwiyah_ihram",
           "sequence_order": 1,
-          "title": "Ihram Haji & Menuju Mina",
-          "ruling_category": "SUNAH",
-          "time_window": "Waktu Dhuha hingga sebelum Dzuhur",
+          "title": "Berihram Haji dari Tempat Menginap di Makkah",
+          "ruling_category": "RUKUN",
+          "time_window": "Pagi hari waktu duha (8 Zulhijah)",
+          "location_notes": "Hotel Penginapan Makkah",
           "steps": [
             {
               "step_id": "step_tarwiyah_01",
               "order": 1,
-              "instruction": "Mandi dan berihram haji dari tempat menginap di Makkah. Ucapkan Labbaika Hajjan.",
-              "readings": [
-                {
-                  "reading_id": "read_niat_haji",
-                  "title": "Lafaz Niat Haji",
-                  "arabic_text": "لَبَّيْكَ حَجًّا",
-                  "latin_transliteration": "Labbaika hajjan.",
-                  "translation_id": "Aku penuhi panggilan-Mu untuk berhaji.",
-                  "source_ref": "HR. Muslim no. 1218 (Rujukan: Rumaysho.com & Muslim.or.id)"
-                }
-              ]
+              "instruction": "Melakukan sunah ihram di tempat menginap: mandi, memotong kuku dan merapikan bulu badan jika perlu, memakai wewangian di badan, dan mengenakan pakaian ihram. Membawa tas/koper kecil berisi perbekalan pokok untuk Mina, Arafah, dan Muzdalifah.",
+              "prohibitions": [],
+              "readings": []
             },
             {
               "step_id": "step_tarwiyah_02",
               "order": 2,
-              "instruction": "Mabit di Mina dan mengerjakan salat Dzuhur, Ashar, Maghrib, Isya, dan Subuh pada waktunya masing-masing diqasar.",
-              "differences_note": {
-                "has_ikhtilaf": true,
-                "summary": "Ringkasan 2, 5, 8 menyebut salat di Mina diqasar tanpa jamak (sunah utama). Ringkasan 6 menyebut Dzuhur-Ashar dapat dijamak jika kondisi rombongan menuntutnya."
-              },
+              "instruction": "Berniat ihram haji dari hotel dengan melafazkan talbiah haji, lalu berangkat menuju Mina pada waktu duha agar tiba sebelum masuk waktu Zuhur. Mulai saat ini seluruh larangan ihram kembali berlaku penuh.",
+              "prohibitions": [
+                "seluruh larangan ihram"
+              ],
+              "readings": [
+                {
+                  "reading_id": "read_niat_haji",
+                  "title": "Lafaz Niat Haji",
+                  "arabic_text": "لَبَّيْكَ اللَّهُمَّ حَجًّا",
+                  "latin_transliteration": "Labbaika Allahumma hajjan",
+                  "translation_id": "Aku penuhi panggilan-Mu, ya Allah, untuk melaksanakan ibadah haji.",
+                  "source_ref": "HR. Muslim no. 1218"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "activity_id": "act_tarwiyah_mina",
+          "sequence_order": 2,
+          "title": "Salat Qasar Lima Waktu dan Mabit Sunah di Mina",
+          "ruling_category": "SUNAH",
+          "time_window": "Zuhur 8 Zulhijah hingga Subuh 9 Zulhijah",
+          "location_notes": "Tenda Perkemahan Mina",
+          "steps": [
+            {
+              "step_id": "step_tarwiyah_03",
+              "order": 1,
+              "instruction": "Mengerjakan lima waktu salat di Mina (Zuhur, Asar, Magrib, Isya, dan Subuh) masing-masing pada waktunya, diqasar tanpa dijamak (Zuhur 2 rakaat, Asar 2 rakaat, Magrib 3 rakaat, Isya 2 rakaat, Subuh 2 rakaat). Tidak ada salat sunah rawatib kecuali salat sunah fajar.",
+              "prohibitions": [
+                "menjamak salat di Mina pada hari Tarwiyah"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_tarwiyah_04",
+              "order": 2,
+              "instruction": "Mabit (bermalam) di Mina pada malam 9 Zulhijah hukumnya sunah. Mengisi waktu dengan memperbanyak talbiah, zikir, membaca Al-Qur'an, dan berdoa. Bersabar menghadapi antrean toilet, keterbatasan fasilitas tenda, dan suhu udara.",
+              "prohibitions": [
+                "mengeluh dan berbantah-bantahan"
+              ],
               "readings": []
             }
           ]
@@ -246,38 +536,101 @@
       "hijri_month": 12,
       "title": "9 Zulhijah — Hari Arafah (Wukuf Puncak Haji)",
       "location": "Padang Arafah",
-      "summary": "Rukun haji terpenting: mendengarkan khutbah Arafah, salat jamak qasar Dzuhur-Ashar, wukuf dan memperbanyak doa hingga terbenam matahari.",
+      "summary": "Berangkat ke Arafah setelah matahari terbit, mendengarkan khutbah Arafah, salat jamak taqdim Zuhur–Asar, melaksanakan wukuf menghadap kiblat dengan memperbanyak doa dan zikir, serta bertolak ke Muzdalifah setelah matahari terbenam.",
       "activities": [
         {
-          "activity_id": "act_wukuf_arafah",
+          "activity_id": "act_perjalanan_arafah",
           "sequence_order": 1,
-          "title": "Wukuf di Arafah",
-          "ruling_category": "RUKUN",
-          "time_window": "Setelah tergelincir matahari (Dzuhur) hingga terbenam matahari",
+          "title": "Berangkat ke Arafah dan Persiapan Wukuf",
+          "ruling_category": "SUNAH",
+          "time_window": "Pagi hari setelah matahari terbit (waktu duha)",
+          "location_notes": "Jalur Perjalanan Mina ke Arafah",
           "steps": [
             {
               "step_id": "step_arafah_01",
               "order": 1,
-              "instruction": "Memastikan diri berada di dalam batas resmi Arafah, mendengarkan khutbah di tenda/masjid, lalu salat Dzuhur dan Ashar jamak taqdim qasar.",
+              "instruction": "Keluar dari Mina menuju Arafah setelah matahari terbit (waktu duha) sambil memperbanyak talbiah. Memastikan diri telah berada di dalam batas resmi Padang Arafah sebelum masuk waktu Zuhur. Bagi jemaah yang diberangkatkan maktab langsung ke Arafah pada malam menjelang 9 Zulhijah demi menghindari kemacetan parah, hajinya tetap sah dan tidak terkena dam.",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_arafah_persiapan",
+              "order": 2,
+              "instruction": "Menempati tenda di Arafah, beristirahat sejenak, mandi sunah wukuf jika memungkinkan, dan menghadirkan hati sepenuhnya untuk menyambut puncak ibadah haji (Al-Hajju 'Arafah). Tidak dianjurkan berpuasa bagi jemaah haji pada hari Arafah.",
               "prohibitions": [
-                "keluar_batas_arafah_sebelum_maghrib"
+                "berpuasa pada hari Arafah bagi jemaah haji"
+              ],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_khutbah_salat_arafah",
+          "sequence_order": 2,
+          "title": "Mendengarkan Khutbah Arafah dan Salat Jamak Qasar Zuhur–Asar",
+          "ruling_category": "SUNAH",
+          "time_window": "Mulai tergelincirnya matahari (waktu Zuhur)",
+          "location_notes": "Tenda Arafah / Masjid Namirah",
+          "steps": [
+            {
+              "step_id": "step_arafah_khutbah",
+              "order": 1,
+              "instruction": "Mendengarkan khutbah Arafah yang disampaikan setelah matahari tergelincir (masuk waktu Zuhur). Khutbah berisikan pesan ketakwaan, tauhid, dan penjelasan pemenuhan hak-hak sesama manusia.",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_arafah_salat_jamak",
+              "order": 2,
+              "instruction": "Melaksanakan salat Zuhur dan Asar secara jamak taqdim dan qasar (masing-masing 2 rakaat) pada waktu Zuhur dengan satu kali azan dan dua kali iqamah, tanpa jeda dan tanpa salat sunah di antaranya.",
+              "prohibitions": [],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_wukuf_arafah",
+          "sequence_order": 3,
+          "title": "Pelaksanaan Wukuf Inti Haji dan Doa",
+          "ruling_category": "RUKUN",
+          "time_window": "Dari tergelincirnya matahari (Zuhur) hingga matahari terbenam (Magrib)",
+          "location_notes": "Padang Arafah",
+          "steps": [
+            {
+              "step_id": "step_arafah_posisi",
+              "order": 1,
+              "instruction": "Memulai wukuf di dalam area batas sah Arafah. Seluruh hamparan Arafah adalah tempat wukuf yang sah, tidak harus menuju ke Jabal Rahmah. Boleh wukuf di dalam tenda, berdiri, maupun duduk di kursi dengan khusyuk.",
+              "prohibitions": [
+                "berada di luar batas wilayah Arafah"
               ],
               "readings": []
             },
             {
               "step_id": "step_arafah_02",
               "order": 2,
-              "instruction": "Menghadap kiblat, mengangkat tangan, dan memperbanyak doa serta zikir tahlil Arafah hingga Maghrib tiba.",
+              "instruction": "Menghadap kiblat (bukan menghadap Jabal Rahmah), mengangkat kedua tangan, dan memperbanyak doa, istigfar, dan zikir tahlil Arafah hingga matahari benar-benar terbenam, terutama setelah waktu Asar. Mendoakan diri sendiri, keluarga, umat Islam, dan saudara-saudara yang tertindas.",
+              "prohibitions": [
+                "menyibukkan diri dengan foto/video atau obrolan sia-sia"
+              ],
               "readings": [
                 {
                   "reading_id": "read_tahlil_arafah",
                   "title": "Zikir Utama Hari Arafah",
-                  "arabic_text": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
-                  "latin_transliteration": "Laa ilaaha illallaahu wahdahu laa syariika lah, lahul mulku wa lahul hamdu wa huwa 'alaa kulli syai-in qadiir.",
-                  "translation_id": "Tidak ada sesembahan yang berhak disembah selain Allah semata, tidak ada sekutu bagi-Nya. Milik-Nya segala kerajaan dan pujian, dan Dia Mahakuasa atas segala sesuatu.",
-                  "source_ref": "HR. Tirmidzi no. 3585, Hasan (Rujukan: Muslim.or.id & Almanhaj.or.id)"
+                  "arabic_text": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+                  "latin_transliteration": "Laa ilaaha illallaahu wahdahu laa syariika lah, lahul mulku wa lahul hamdu, wa huwa 'alaa kulli syai-in qadiir",
+                  "translation_id": "Tidak ada sesembahan yang berhak disembah selain Allah semata, tidak ada sekutu bagi-Nya. Bagi-Nya segala kerajaan dan bagi-Nya segala puji, dan Dia Mahakuasa atas segala sesuatu.",
+                  "source_ref": "HR. Tirmidzi no. 3585, dinilai hasan oleh Syaikh Al-Albani (Rujukan: Muslim.or.id & Almanhaj.or.id)"
                 }
               ]
+            },
+            {
+              "step_id": "step_arafah_bertolak",
+              "order": 3,
+              "instruction": "Tidak meninggalkan Arafah sebelum matahari terbenam. Setelah matahari terbenam sempurna, bertolak menuju Muzdalifah dalam keadaan tenang, khusyuk, dan tertib tanpa tergesa-gesa.",
+              "prohibitions": [
+                "meninggalkan Arafah sebelum matahari terbenam (wajib dam jika melanggar)"
+              ],
+              "readings": []
             }
           ]
         }
@@ -289,37 +642,76 @@
       "hijri_month": 12,
       "title": "Malam 10 Zulhijah — Mabit di Muzdalifah",
       "location": "Muzdalifah",
-      "summary": "Bertolak dari Arafah setelah Maghrib, mengerjakan salat Maghrib-Isya jamak takhir di Muzdalifah, mabit (bermalam), dan mengumpulkan kerikil.",
+      "summary": "Tiba di Muzdalifah, salat jamak takhir Magrib dan Isya, mabit dan istirahat tidur, mengambil kerikil jumrah, salat Subuh awal, dan berzikir di Masy'aril Haram hingga fajar menguning.",
       "activities": [
         {
           "activity_id": "act_mabit_muzdalifah",
           "sequence_order": 1,
-          "title": "Salat Jamak Takhir & Mabit",
+          "title": "Salat Jamak Takhir Magrib-Isya dan Mabit Wajib",
           "ruling_category": "WAJIB",
+          "time_window": "Malam 10 Zulhijah (setiba di Muzdalifah hingga fajar)",
+          "location_notes": "Hamparan Muzdalifah",
           "steps": [
             {
               "step_id": "step_muzdalifah_01",
               "order": 1,
-              "instruction": "Tiba di Muzdalifah, salat Maghrib (3 rakaat) dan Isya (2 rakaat) secara jamak takhir dengan 1 adzan 2 iqamah sebelum makan atau menggelar kasur.",
+              "instruction": "Setibanya di Muzdalifah, segera melaksanakan salat Magrib (3 rakaat) dan Isya (2 rakaat diqasar) secara jamak takhir dengan satu kali azan dan dua kali iqamah, sebelum makan malam atau mengurus barang bawaan.",
               "prohibitions": [
-                "salat_maghrib_di_arafah"
+                "salat Magrib di perjalanan sebelum tiba di Muzdalifah tanpa uzur"
               ],
               "readings": []
             },
             {
               "step_id": "step_muzdalifah_02",
               "order": 2,
-              "instruction": "Tidur istirahat hingga Subuh. Orang yang lemah (lansia, wanita, anak) diberi dispensasi boleh keluar Muzdalifah setelah tengah malam menuju Mina.",
+              "instruction": "Mabit di Muzdalifah termasuk wajib haji. Setelah salat, dianjurkan beristirahat tidur malam sebagaimana dicontohkan Rasulullah ﷺ untuk memulihkan stamina menghadapi amalan hari Nahar yang berat. Jemaah yang lemah (lansia, wanita, anak-anak, dan pendampingnya) diperbolehkan meninggalkan Muzdalifah menuju Mina setelah pertengahan malam (nisfu lail).",
+              "prohibitions": [
+                "meninggalkan Muzdalifah sebelum pertengahan malam bagi yang tidak beruzur"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_muzdalifah_kerikil",
+              "order": 3,
+              "instruction": "Mengambil batu kerikil untuk melempar jumrah (ukuran sebesar biji kacang/batu ketapel). Kerikil dapat diambil di Muzdalifah maupun di Mina. Menyiapkan setidaknya 7 batu untuk Jumrah Aqabah hari Nahar, atau 70 batu untuk seluruh hari tasyrik.",
+              "prohibitions": [
+                "mengambil batu besar",
+                "mencuci batu kerikil (karena tidak disyariatkan)"
+              ],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_subuh_masyaril_haram",
+          "sequence_order": 2,
+          "title": "Salat Subuh Awal dan Zikir di Masy'aril Haram",
+          "ruling_category": "SUNAH",
+          "time_window": "Waktu Subuh hingga langit menguning terang (isfar)",
+          "location_notes": "Masy'aril Haram, Muzdalifah",
+          "steps": [
+            {
+              "step_id": "step_muzdalifah_subuh",
+              "order": 1,
+              "instruction": "Mengerjakan salat Subuh pada awal fajar di Muzdalifah. Berdiri menghadap kiblat di Masy'aril Haram, mengangkat kedua tangan, memperbanyak zikir, takbir, tahlil, dan doa hingga langit menguning terang (isfar) sebelum matahari terbit.",
+              "prohibitions": [],
               "readings": [
                 {
                   "reading_id": "read_masyaril_haram",
-                  "title": "Zikir di Masy'aril Haram Setelah Subuh",
-                  "arabic_text": "فَإِذَا أَفَضْتُمْ مِنْ عَرَفَاتٍ فَاذْكُرُوا اللَّهَ عِنْدَ الْمَشْعَرِ الْحَرَامِ",
-                  "latin_transliteration": "Fa-idzaa afadhtum min 'Arafaatin fadzkurullaaha 'indal Masy'aril Haraam.",
-                  "translation_id": "Maka apabila kamu telah bertolak dari Arafah, berdzikirlah kepada Allah di Masy'aril Haram (QS. Al-Baqarah: 198).",
-                  "source_ref": "QS. Al-Baqarah: 198 & HR. Muslim no. 1218 (Rujukan: Almanhaj.or.id & Muslim.or.id)"
+                  "title": "Perintah Zikir di Masy'aril Haram",
+                  "arabic_text": "فَإِذَآ أَفَضْتُم مِّنْ عَرَفَٰتٍ فَٱذْكُرُوا۟ ٱللَّهَ عِندَ ٱلْمَشْعَرِ ٱلْحَرَامِ ۖ وَٱذْكُرُوهُ كَمَا هَدَىٰكُمْ وَإِن كُنتُم مِّن قَبْلِهِۦ لَمِنَ ٱلضَّآلِّينَ",
+                  "latin_transliteration": "Fa-idzaa afadhtum min 'Arafaatin fadzkurullaaha 'indal Masy'aril Haraam, wadzkuruuhu kamaa hadaakum wa in kuntum min qablihii laminadh-dhaalliin",
+                  "translation_id": "Maka apabila kamu telah bertolak dari Arafah, berzikirlah kepada Allah di Masy'aril Haram. Dan berzikirlah (dengan menyebut) Allah sebagaimana yang ditunjukkan-Nya kepadamu; dan sesungguhnya kamu sebelum itu benar-benar termasuk orang-orang yang sesat.",
+                  "source_ref": "QS. Al-Baqarah: 198"
                 }
               ]
+            },
+            {
+              "step_id": "step_muzdalifah_mina",
+              "order": 2,
+              "instruction": "Bertolak menuju Mina sebelum matahari terbit sambil terus bertalbiah. Ketika melintasi Lembah Muhassir (lembah di antara Muzdalifah dan Mina), disunahkan mempercepat laju kendaraan sedikit.",
+              "prohibitions": [],
+              "readings": []
             }
           ]
         }
@@ -330,42 +722,116 @@
       "hijri_day": 10,
       "hijri_month": 12,
       "title": "10 Zulhijah — Hari Nahar (Jumrah Aqabah, Hadyu, Tahalul, Tawaf Ifadah)",
-      "location": "Mina & Makkah",
-      "summary": "Melontar Jumrah Aqabah 7 kerikil, menyembelih hadyu, mencukur rambut (tahalul awal), dan tawaf ifadah di Masjidil Haram (tahalul sempurna).",
+      "location": "Mina & Masjidil Haram, Makkah",
+      "summary": "Melontar Jumrah Aqabah tepat 7 kerikil, menyembelih hadyu tamattu', mencukur rambut (tahalul awal), tawaf ifadah dan sa'i haji di Masjidil Haram (tahalul tsani/sempurna).",
       "activities": [
         {
           "activity_id": "act_jumrah_aqabah_tahalul",
           "sequence_order": 1,
-          "title": "Jumrah Aqabah & Tahalul Awal",
+          "title": "Melontar Jumrah Aqabah dan Menghentikan Talbiah",
           "ruling_category": "WAJIB",
+          "time_window": "Pagi hari Nahar mulai waktu duha",
+          "location_notes": "Jamarat Mina",
           "steps": [
             {
               "step_id": "step_aqabah_01",
               "order": 1,
-              "instruction": "Melontar Jumrah Aqabah tepat 7 batu kerikil satu per satu sambil bertakbir Allahu Akbar di setiap lemparan. Setelah lemparan pertama, bacaan talbiah dihentikan.",
+              "instruction": "Pada hari Nahar, hanya melontar satu jumrah yaitu Jumrah Aqabah (Kubra) sebanyak tepat 7 kerikil satu per satu. Waktu melontar dimulai sejak waktu duha. Melempar hingga kerikil masuk ke area marma (lubang penampungan) sambil bertakbir di setiap lemparan. Setelah selesai lemparan ketujuh, bacaan talbiah resmi dihentikan.",
               "prohibitions": [
-                "melempar_7_batu_sekaligus",
-                "melempar_jumrah_ula_wusta_hari_nahar"
+                "melempar jumrah ula dan wusta pada hari Nahar",
+                "melempar 7 batu sekaligus (hanya dihitung satu lemparan)",
+                "menggunakan sandal, kayu, atau benda selain batu kerikil"
               ],
               "readings": [
                 {
                   "reading_id": "read_takbir_jumrah",
                   "title": "Takbir Saat Melempar Setiap Kerikil Jumrah",
-                  "arabic_text": "بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ",
-                  "latin_transliteration": "Bismillaahi wallaahu akbar.",
-                  "translation_id": "Dengan menyebut nama Allah, dan Allah Mahabesar.",
-                  "source_ref": "HR. Bukhari no. 1752 & Muslim no. 1218 (Rujukan: Almanhaj.or.id & Rumaysho.com)"
+                  "arabic_text": "بِسْمِ اللَّهِ، اللَّهُ أَكْبَرُ",
+                  "latin_transliteration": "Bismillaahi, Allaahu Akbar",
+                  "translation_id": "Dengan nama Allah, Allah Mahabesar.",
+                  "source_ref": "HR. Bukhari no. 1753, Muslim no. 1296"
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "activity_id": "act_hadyu_tamattu",
+          "sequence_order": 2,
+          "title": "Menyembelih Hewan Hadyu Tamattu'",
+          "ruling_category": "WAJIB",
+          "time_window": "Hari Nahar dan hari-hari Tasyrik",
+          "location_notes": "Rumah Potong Hewan Resmi di Mina/Makkah",
+          "steps": [
+            {
+              "step_id": "step_hadyu_01",
+              "order": 1,
+              "instruction": "Menyembelih hadyu berupa seekor kambing atau sepertujuh unta/sapi di tanah haram bagi jemaah haji Tamattu' dan Qiran sebagai ungkapan syukur. Penyembelihan boleh diwakilkan kepada lembaga resmi yang tepercaya. Jika tidak mampu menyediakan hadyu, diganti berpuasa 10 hari (3 hari selama musim haji dan 7 hari setelah kembali ke tanah air).",
+              "prohibitions": [],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_cukur_tahalul_awal",
+          "sequence_order": 3,
+          "title": "Mencukur Rambut dan Meraih Tahalul Awal",
+          "ruling_category": "WAJIB",
+          "time_window": "Setelah melontar Jumrah Aqabah",
+          "location_notes": "Tenda Mina",
+          "steps": [
             {
               "step_id": "step_tahalul_nahar",
-              "order": 2,
-              "instruction": "Mencukur gundul bagi laki-laki (lebih utama) atau memendekkan rambut. Perempuan memotong ujung rambut satu ruas jari. Ini adalah Tahalul Awal.",
+              "order": 1,
+              "instruction": "Mencukur gundul bagi laki-laki (lebih afdal, didoakan ampunan tiga kali oleh Nabi ﷺ) atau memendekkan rambut secara merata. Perempuan memotong sedikit ujung rambut sepanjang satu ruas jari secara tertutup di dalam tenda agar aurat terjaga.",
+              "prohibitions": [
+                "memperlihatkan aurat rambut perempuan kepada non-mahram saat memotong rambut"
+              ],
               "differences_note": {
                 "has_ikhtilaf": true,
-                "summary": "Tawaf Ifadah dianjurkan dilakukan pada 10 Zulhijah. Namun pemateri (Ringkasan 6) menyarankan jemaah menunda tawaf ifadah setelah seluruh rangkaian di Mina selesai (13 Zulhijah) demi menjaga kebugaran fisik lansia."
+                "summary": "Tawaf Ifadah dianjurkan dilakukan pada 10 Zulhijah. Namun bagi lansia disarankan menunda tawaf ifadah setelah seluruh rangkaian di Mina selesai demi menjaga kebugaran fisik.",
+                "opinions": [
+                  {
+                    "source_ref": "Fatwa Lajnah Daimah",
+                    "opinion": "Boleh mengakhirkan Tawaf Ifadah hingga selesai hari Tasyrik."
+                  }
+                ]
               },
+              "readings": []
+            },
+            {
+              "step_id": "step_tahalul_awal_status",
+              "order": 2,
+              "instruction": "Dengan selesainya lempar Jumrah Aqabah dan mencukur rambut, jemaah telah memperoleh Tahalul Awal: seluruh larangan ihram gugur (boleh berganti pakaian biasa, memakai parfum, dan memotong kuku) KECUALI hubungan suami istri.",
+              "prohibitions": [
+                "hubungan suami istri (belum boleh sebelum Tahalul Tsani)"
+              ],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_tawaf_ifadah_sai",
+          "sequence_order": 4,
+          "title": "Tawaf Ifadah dan Sa'i Haji (Tahalul Sempurna)",
+          "ruling_category": "RUKUN",
+          "time_window": "Mulai hari Nahar hingga selesai hari-hari Tasyrik",
+          "location_notes": "Masjidil Haram, Makkah",
+          "steps": [
+            {
+              "step_id": "step_ifadah_01",
+              "order": 1,
+              "instruction": "Berangkat ke Masjidil Haram untuk menunaikan Tawaf Ifadah (rukun haji) sebanyak 7 putaran. Pada Tawaf Ifadah tidak disyariatkan raml (lari kecil) dan tidak disyariatkan idtiba' (bahu terbuka); jemaah berjalan biasa dengan kedua bahu tertutup rapi.",
+              "prohibitions": [
+                "raml dan idtiba' pada Tawaf Ifadah"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_ifadah_02",
+              "order": 2,
+              "instruction": "Mengerjakan salat sunah dua rakaat di belakang Maqam Ibrahim, meminum air Zamzam, lalu menyempurnakan Sa'i Haji 7 putaran antara Safa dan Marwah. Dengan selesainya tawaf ifadah dan sa'i ini, jemaah meraih Tahalul Tsani (Tahalul Sempurna): seluruh larangan ihram termasuk hubungan suami istri telah halal kembali.",
+              "prohibitions": [],
               "readings": []
             }
           ]
@@ -373,47 +839,247 @@
       ]
     },
     {
-      "day_id": "day_11_13_zulhijah",
+      "day_id": "day_11_zulhijah",
       "hijri_day": 11,
       "hijri_month": 12,
-      "title": "11–13 Zulhijah — Hari Tasyrik (Mabit di Mina & Lempar 3 Jumrah)",
-      "location": "Mina",
-      "summary": "Mabit di Mina dan melontar tiga jumrah (Ula, Wusta, Aqabah) masing-masing 7 kerikil setiap hari setelah tergelincir matahari (zawal).",
+      "title": "11 Zulhijah — Hari Tasyrik Pertama (Mabit Mina & Lempar 3 Jumrah)",
+      "location": "Mina (Perkemahan & Jamarat)",
+      "summary": "Mabit di Mina pada malam 11 Zulhijah dan melontar tiga jumrah (Ula, Wusta, dan Aqabah) masing-masing 7 kerikil setelah waktu zawal (tergelincir matahari/Zuhur).",
       "activities": [
         {
-          "activity_id": "act_jumrah_tasyrik",
+          "activity_id": "act_mabit_tasyrik_11",
           "sequence_order": 1,
-          "title": "Melontar Tiga Jumrah Setiap Hari Tasyrik",
+          "title": "Mabit di Mina pada Hari Tasyrik Pertama",
           "ruling_category": "WAJIB",
-          "time_window": "Setelah zawal (Dzuhur) hingga malam hari",
+          "time_window": "Malam 11 Zulhijah",
+          "location_notes": "Tenda Perkemahan Mina",
           "steps": [
             {
-              "step_id": "step_tasyrik_01",
+              "step_id": "step_tasyrik_11_mabit",
               "order": 1,
-              "instruction": "Urutan melontar wajib tertib: Jumrah Ula (7 batu), berdoa menghadap kiblat; Jumrah Wusta (7 batu), berdoa menghadap kiblat; lalu Jumrah Aqabah (7 batu) tanpa berdoa setelahnya.",
+              "instruction": "Kembali ke Mina setelah menyelesaikan amalan hari Nahar. Mabit di Mina pada malam 11 Zulhijah merupakan wajib haji. Mengisi malam dengan berzikir, membaca Al-Qur'an, memperbanyak takbir, dan menjaga kesehatan.",
               "prohibitions": [
-                "melontar_sebelum_zawal",
-                "membalik_urutan_jumrah"
+                "meninggalkan mabit di Mina tanpa uzur syar'i"
+              ],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_jumrah_tasyrik_11",
+          "sequence_order": 2,
+          "title": "Melontar Tiga Jumrah Hari Tasyrik Pertama",
+          "ruling_category": "WAJIB",
+          "time_window": "Dimulai setelah zawal (tergelincir matahari/Zuhur) hingga sebelum Subuh",
+          "location_notes": "Jamarat Mina",
+          "steps": [
+            {
+              "step_id": "step_tasyrik_11_01",
+              "order": 1,
+              "instruction": "Melontar tiga jumrah secara tertib dan berurutan setelah zawal: (1) Melontar Jumrah Ula dengan 7 batu kerikil sambil bertakbir di setiap lemparan, lalu menepi menghadap kiblat dan berdoa panjang memohon ampunan. (2) Melontar Jumrah Wusta dengan 7 batu kerikil sambil bertakbir, lalu menepi menghadap kiblat dan berdoa panjang. (3) Melontar Jumrah Aqabah dengan 7 batu kerikil sambil bertakbir, lalu langsung pulang tanpa berhenti berdoa.",
+              "prohibitions": [
+                "melontar sebelum waktu zawal",
+                "tidak tertib dalam urutan jumrah (harus Ula, Wusta, lalu Aqabah)"
               ],
               "readings": [
                 {
-                  "reading_id": "read_takbir_jumrah",
+                  "reading_id": "read_takbir_jumrah_11",
                   "title": "Takbir Saat Melempar Setiap Kerikil Jumrah",
-                  "arabic_text": "بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ",
-                  "latin_transliteration": "Bismillaahi wallaahu akbar.",
-                  "translation_id": "Dengan menyebut nama Allah, dan Allah Mahabesar.",
-                  "source_ref": "HR. Bukhari no. 1752 & Muslim no. 1218 (Rujukan: Almanhaj.or.id & Rumaysho.com)"
+                  "arabic_text": "بِسْمِ اللَّهِ، اللَّهُ أَكْبَرُ",
+                  "latin_transliteration": "Bismillaahi, Allaahu Akbar",
+                  "translation_id": "Dengan nama Allah, Allah Mahabesar.",
+                  "source_ref": "HR. Bukhari no. 1753, Muslim no. 1296"
                 }
               ]
             },
             {
-              "step_id": "step_tasyrik_nafar",
+              "step_id": "step_tasyrik_11_uzur",
               "order": 2,
-              "instruction": "Nafar Awal: Meninggalkan Mina pada 12 Zulhijah sebelum Maghrib. Nafar Tsani: Menyempurnakan mabit hingga 13 Zulhijah dan melontar pada hari ke-13.",
-              "differences_note": {
-                "has_ikhtilaf": false,
-                "summary": "Nafar awal dan tsani keduanya sah dan dicontohkan dalam syariat. Jemaah mengikuti arahan maktab rombongan."
-              },
+              "instruction": "Jemaah yang sakit, lansia, atau tidak sanggup berjalan diperbolehkan mewakilkan lempar jumrah kepada orang lain yang telah menyelesaikan lemparannya sendiri terlebih dahulu. Menunda lemparan ke hari berikutnya bagi yang masih mampu lebih baik daripada mewakilkannya.",
+              "prohibitions": [],
+              "readings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "day_id": "day_12_zulhijah",
+      "hijri_day": 12,
+      "hijri_month": 12,
+      "title": "12 Zulhijah — Hari Tasyrik Kedua (Lempar 3 Jumrah & Nafar Awal)",
+      "location": "Mina & Makkah",
+      "summary": "Mabit malam 12 Zulhijah di Mina, melontar tiga jumrah setelah zawal, serta pilihan mengambil Nafar Awal (meninggalkan Mina sebelum Magrib menuju Makkah) atau berniat Nafar Tsani.",
+      "activities": [
+        {
+          "activity_id": "act_mabit_tasyrik_12",
+          "sequence_order": 1,
+          "title": "Mabit di Mina pada Hari Tasyrik Kedua",
+          "ruling_category": "WAJIB",
+          "time_window": "Malam 12 Zulhijah",
+          "location_notes": "Tenda Perkemahan Mina",
+          "steps": [
+            {
+              "step_id": "step_tasyrik_12_mabit",
+              "order": 1,
+              "instruction": "Mabit di Mina pada malam 12 Zulhijah merupakan wajib haji. Mengisi malam dengan berzikir, membaca Al-Qur'an, memperbanyak takbir, dan menjaga kesehatan.",
+              "prohibitions": [
+                "meninggalkan mabit di Mina tanpa uzur syar'i"
+              ],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_jumrah_tasyrik_12",
+          "sequence_order": 2,
+          "title": "Melontar Tiga Jumrah Hari Tasyrik Kedua",
+          "ruling_category": "WAJIB",
+          "time_window": "Dimulai setelah zawal (tergelincir matahari/Zuhur) hingga sebelum Magrib (bagi nafar awal)",
+          "location_notes": "Jamarat Mina",
+          "steps": [
+            {
+              "step_id": "step_tasyrik_12_01",
+              "order": 1,
+              "instruction": "Melontar tiga jumrah secara tertib dan berurutan setelah zawal: (1) Melontar Jumrah Ula dengan 7 batu kerikil sambil bertakbir di setiap lemparan, lalu menepi menghadap kiblat dan berdoa panjang memohon ampunan. (2) Melontar Jumrah Wusta dengan 7 batu kerikil sambil bertakbir, lalu menepi menghadap kiblat dan berdoa panjang. (3) Melontar Jumrah Aqabah dengan 7 batu kerikil sambil bertakbir, lalu langsung pulang tanpa berhenti berdoa.",
+              "prohibitions": [
+                "melontar sebelum waktu zawal",
+                "tidak tertib dalam urutan jumrah (harus Ula, Wusta, lalu Aqabah)"
+              ],
+              "readings": [
+                {
+                  "reading_id": "read_takbir_jumrah_12",
+                  "title": "Takbir Saat Melempar Setiap Kerikil Jumrah",
+                  "arabic_text": "بِسْمِ اللَّهِ، اللَّهُ أَكْبَرُ",
+                  "latin_transliteration": "Bismillaahi, Allaahu Akbar",
+                  "translation_id": "Dengan nama Allah, Allah Mahabesar.",
+                  "source_ref": "HR. Bukhari no. 1753, Muslim no. 1296"
+                }
+              ]
+            },
+            {
+              "step_id": "step_tasyrik_12_uzur",
+              "order": 2,
+              "instruction": "Jemaah yang sakit, lansia, atau tidak sanggup berjalan diperbolehkan mewakilkan lempar jumrah kepada orang lain yang telah menyelesaikan lemparannya sendiri terlebih dahulu. Menunda lemparan ke hari berikutnya bagi yang masih mampu lebih baik daripada mewakilkannya.",
+              "prohibitions": [],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_pilihan_nafar",
+          "sequence_order": 3,
+          "title": "Pilihan Nafar Awal (12 Zulhijah) atau Nafar Tsani (13 Zulhijah)",
+          "ruling_category": "SUNAH",
+          "time_window": "12–13 Zulhijah",
+          "location_notes": "Mina",
+          "steps": [
+            {
+              "step_id": "step_tasyrik_nafar",
+              "order": 1,
+              "instruction": "Nafar Awal: Jemaah yang ingin kembali ke Makkah lebih cepat dapat meninggalkan Mina pada 12 Zulhijah setelah melontar tiga jumrah sebelum matahari terbenam (Magrib). Jika Magrib telah masuk dan jemaah masih berada di Mina tanpa uzur, wajib melanjutkan Nafar Tsani (mabit malam 13 dan melontar tiga jumrah pada 13 Zulhijah setelah zawal sebelum Magrib). Nafar Tsani lebih afdal karena menambah amalan ibadah.",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_tasyrik_haid",
+              "order": 2,
+              "instruction": "Bagi wanita yang mengalami haid pada hari Tasyrik: haji tetap sah, seluruh amalan mabit di Mina dan melempar jumrah tetap dapat dilaksanakan. Pelaksanaan tawaf (ifadah atau wada) ditunda hingga suci.",
+              "prohibitions": [],
+              "readings": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "day_id": "day_13_zulhijah",
+      "hijri_day": 13,
+      "hijri_month": 12,
+      "title": "13 Zulhijah — Hari Tasyrik Ketiga (Nafar Tsani, Tawaf Wada & Penutup)",
+      "location": "Mina, Masjidil Haram Makkah & Madinah",
+      "summary": "Bagi jemaah Nafar Tsani: mabit malam 13 Zulhijah di Mina dan melontar tiga jumrah setelah zawal, dilanjutkan Tawaf Ifadah susulan (bagi yang menunda), Tawaf Wada di Makkah, serta ziarah ke Madinah.",
+      "activities": [
+        {
+          "activity_id": "act_mabit_tasyrik_13",
+          "sequence_order": 1,
+          "title": "Mabit di Mina pada Hari Tasyrik Ketiga (Nafar Tsani)",
+          "ruling_category": "WAJIB",
+          "time_window": "Malam 13 Zulhijah",
+          "location_notes": "Tenda Perkemahan Mina",
+          "steps": [
+            {
+              "step_id": "step_tasyrik_13_mabit",
+              "order": 1,
+              "instruction": "Bagi jemaah yang mengambil Nafar Tsani: mabit di Mina pada malam 13 Zulhijah dan mengisi malam dengan ibadah zikir, doa, dan tilawah Al-Qur'an.",
+              "prohibitions": [
+                "meninggalkan mabit di Mina tanpa uzur syar'i bagi yang berniat Nafar Tsani"
+              ],
+              "readings": []
+            }
+          ]
+        },
+        {
+          "activity_id": "act_jumrah_tasyrik_13",
+          "sequence_order": 2,
+          "title": "Melontar Tiga Jumrah Hari Tasyrik Ketiga (Nafar Tsani)",
+          "ruling_category": "WAJIB",
+          "time_window": "Dimulai setelah zawal (tergelincir matahari/Zuhur) hingga sebelum Magrib",
+          "location_notes": "Jamarat Mina",
+          "steps": [
+            {
+              "step_id": "step_tasyrik_13_01",
+              "order": 1,
+              "instruction": "Melontar tiga jumrah secara tertib dan berurutan setelah zawal: (1) Melontar Jumrah Ula dengan 7 batu kerikil sambil bertakbir di setiap lemparan, lalu menepi menghadap kiblat dan berdoa panjang memohon ampunan. (2) Melontar Jumrah Wusta dengan 7 batu kerikil sambil bertakbir, lalu menepi menghadap kiblat dan berdoa panjang. (3) Melontar Jumrah Aqabah dengan 7 batu kerikil sambil bertakbir, lalu langsung pulang tanpa berhenti berdoa.",
+              "prohibitions": [
+                "melontar sebelum waktu zawal",
+                "tidak tertib dalam urutan jumrah (harus Ula, Wusta, lalu Aqabah)"
+              ],
+              "readings": [
+                {
+                  "reading_id": "read_takbir_jumrah_13",
+                  "title": "Takbir Saat Melempar Setiap Kerikil Jumrah",
+                  "arabic_text": "بِسْمِ اللَّهِ، اللَّهُ أَكْبَرُ",
+                  "latin_transliteration": "Bismillaahi, Allaahu Akbar",
+                  "translation_id": "Dengan nama Allah, Allah Mahabesar.",
+                  "source_ref": "HR. Bukhari no. 1753, Muslim no. 1296"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "activity_id": "act_penutup_wada_madinah",
+          "sequence_order": 3,
+          "title": "Tawaf Ifadah Tunda, Tawaf Wada, dan Ziarah Madinah",
+          "ruling_category": "WAJIB",
+          "time_window": "Setelah rangkaian kegiatan di Mina selesai hingga kepulangan",
+          "location_notes": "Masjidil Haram Makkah & Masjid Nabawi Madinah",
+          "steps": [
+            {
+              "step_id": "step_ifadah_tunda",
+              "order": 1,
+              "instruction": "Bagi jemaah yang menunda pelaksanaan Tawaf Ifadah pada hari Nahar demi menghindari keletihan fisik, segera menuju Masjidil Haram setelah selesai dari Mina untuk menunaikan Tawaf Ifadah dan Sa'i Haji guna meraih Tahalul Tsani (sempurna). Menunda Tawaf Ifadah hingga selesai rangkaian Mina diperbolehkan secara syariat tanpa dikenai dam.",
+              "prohibitions": [],
+              "readings": []
+            },
+            {
+              "step_id": "step_tawaf_wada",
+              "order": 2,
+              "instruction": "Melaksanakan Tawaf Wada (tawaf perpisahan 7 putaran dan salat sunah 2 rakaat) menjelang meninggalkan kota Makkah Al-Mukarramah. Hukumnya wajib bagi seluruh jemaah, namun gugur bagi wanita yang sedang haid atau nifas tanpa terkena kewajiban dam.",
+              "prohibitions": [
+                "meninggalkan Makkah tanpa Tawaf Wada bagi yang tidak beruzur"
+              ],
+              "readings": []
+            },
+            {
+              "step_id": "step_ziarah_madinah",
+              "order": 3,
+              "instruction": "Bagi jemaah yang melanjutkan perjalanan ke Madinah Al-Munawwarah: memperbanyak salat di Masjid Nabawi (keutamaan pahala 1.000 kali lipat), berziarah ke makam Rasulullah ﷺ dan para sahabat dengan adab mulia tanpa mengusap makam/dinding, serta berziarah dan salat di Masjid Quba.",
+              "prohibitions": [
+                "mengusap-usap makam atau dinding masjid dengan meyakini ada berkah khusus",
+                "meminta doa atau hajat kepada kuburan"
+              ],
               "readings": []
             }
           ]

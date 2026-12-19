@@ -10,8 +10,10 @@ import androidx.compose.ui.unit.sp
 /**
  * Tipografi sistem "Accessible & Ethical" untuk kemudahan baca jemaah lansia dan teks doa Arab.
  */
+val AmiriQuranFontFamily = FontFamily.Serif
+
 val TypographyArabicTitle = TextStyle(
-    fontFamily = FontFamily.Default,
+    fontFamily = AmiriQuranFontFamily,
     fontWeight = FontWeight.Bold,
     fontSize = 28.sp,
     lineHeight = 44.sp,
@@ -19,7 +21,7 @@ val TypographyArabicTitle = TextStyle(
 )
 
 val TypographyArabicBody = TextStyle(
-    fontFamily = FontFamily.Default,
+    fontFamily = AmiriQuranFontFamily,
     fontWeight = FontWeight.Normal,
     fontSize = 24.sp,
     lineHeight = 40.sp,

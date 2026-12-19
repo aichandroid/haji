@@ -45,7 +45,7 @@ class MovementClassifier(
         const val DEFAULT_MIN_DISPLACEMENT_METERS = 10f // 10 meter
     }
 
-    private var lastMovingTimestampMs: Long = 0L
+    private var lastMovingTimestampMs: Long? = null
     private var lastRecordedLat: Double? = null
     private var lastRecordedLng: Double? = null
     private var currentMode: MovementMode = MovementMode.MOVING
@@ -64,7 +64,8 @@ class MovementClassifier(
         speedMps: Float?,
         timestampMs: Long
     ): MovementEvaluation {
-        if (lastMovingTimestampMs == 0L) {
+        val lastTimestamp = lastMovingTimestampMs
+        if (lastTimestamp == null) {
             lastMovingTimestampMs = timestampMs
             lastRecordedLat = latitude
             lastRecordedLng = longitude
@@ -102,7 +103,7 @@ class MovementClassifier(
             )
         } else {
             // Perangkat berada di radius yang sama
-            val stationaryDuration = timestampMs - lastMovingTimestampMs
+            val stationaryDuration = timestampMs - (lastMovingTimestampMs ?: timestampMs)
 
             if (stationaryDuration >= stationaryThresholdMs) {
                 currentMode = MovementMode.STATIONARY
@@ -127,7 +128,7 @@ class MovementClassifier(
     fun getCurrentMode(): MovementMode = currentMode
 
     fun reset() {
-        lastMovingTimestampMs = 0L
+        lastMovingTimestampMs = null
         lastRecordedLat = null
         lastRecordedLng = null
         currentMode = MovementMode.MOVING

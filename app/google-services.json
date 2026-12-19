@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "372441539764",
+    "firebase_url": "https://haji-c19a0-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "haji-c19a0",
+    "storage_bucket": "haji-c19a0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:372441539764:android:95b2896e8cb24e7026e3e1",
+        "android_client_info": {
+          "package_name": "com.haji2027.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPcRZwlNayDkiCgHjwduWaAY0t-Hgs488"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:372441539764:android:6163434faffd0e8026e3e1",
+        "android_client_info": {
+          "package_name": "com.petunjukhaji.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPcRZwlNayDkiCgHjwduWaAY0t-Hgs488"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

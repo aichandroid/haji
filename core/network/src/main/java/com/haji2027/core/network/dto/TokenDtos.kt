@@ -8,7 +8,10 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class GenerateTokenRequest(
-    @SerialName("client_timestamp_ms") val clientTimestampMs: Long = System.currentTimeMillis()
+    @SerialName("client_timestamp_ms") val clientTimestampMs: Long = System.currentTimeMillis(),
+    @SerialName("latitude") val latitude: Double? = null,
+    @SerialName("longitude") val longitude: Double? = null,
+    @SerialName("accuracy_meters") val accuracyMeters: Float? = null
 )
 
 /**
@@ -29,7 +32,8 @@ data class GenerateTokenResponse(
 @Serializable
 data class ClaimTokenRequest(
     @SerialName("token_id") val tokenId: String,
-    @SerialName("tracker_label") val trackerLabel: String
+    @SerialName("tracker_label") val trackerLabel: String,
+    @SerialName("target_user_id") val targetUserId: String? = null
 )
 
 /**
@@ -41,7 +45,19 @@ data class ClaimTokenResponse(
     @SerialName("relation_id") val relationId: String,
     @SerialName("target_user_id") val targetUserId: String,
     @SerialName("paired_at_epoch_ms") val pairedAtEpochMs: Long,
-    @SerialName("message") val message: String
+    @SerialName("message") val message: String,
+    @SerialName("last_location") val lastLocation: TrackedLocationDto? = null
+)
+
+/**
+ * Koordinat telemetri terkini target yang dikembalikan oleh backend.
+ */
+@Serializable
+data class TrackedLocationDto(
+    @SerialName("latitude") val latitude: Double,
+    @SerialName("longitude") val longitude: Double,
+    @SerialName("accuracy_meters") val accuracyMeters: Float = 5.0f,
+    @SerialName("updated_at_epoch_ms") val updatedAtEpochMs: Long = System.currentTimeMillis()
 )
 
 /**

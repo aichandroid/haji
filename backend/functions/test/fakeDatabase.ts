@@ -129,6 +129,15 @@ export class FakeFirestoreDatabase implements FirestoreDatabase {
     this.locations.set(location.user_id, { ...location });
   }
 
+  async getLocation(userId: string): Promise<UserLocationDoc | null> {
+    return this.locations.get(userId) || null;
+  }
+
+  async getTrackingRelation(targetUid: string, trackerUid: string): Promise<TrackingRelationDoc | null> {
+    const relationId = `rel_${targetUid}_${trackerUid}`;
+    return this.relations.get(relationId) || null;
+  }
+
   async purgeAllTelemetry(): Promise<{ locationsCount: number; relationsCount: number; tokensCount: number }> {
     const locationsCount = this.locations.size;
     const relationsCount = this.relations.size;

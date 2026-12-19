@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.haji2027.core.designsystem.theme.AccentHajjGreen
 import com.haji2027.core.designsystem.theme.BackgroundSoftSky
 import com.haji2027.core.designsystem.theme.BorderSubtle
 import com.haji2027.core.designsystem.theme.HajjDimens
@@ -64,6 +66,7 @@ fun QrShareScreen(
     shareState: ShareQrState,
     onGenerateNewCode: () -> Unit,
     onClose: () -> Unit,
+    isServiceRunning: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -100,10 +103,63 @@ fun QrShareScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "BAGIKAN LOKASI SAYA",
+                    text = "Bagikan Lokasi Saya",
                     style = TypographyElderlyTitle,
                     color = PrimaryDarkNavy
                 )
+            }
+
+            Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
+
+            // Indikator Status Layanan Pelacakan Lokasi (Ramah Lansia)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(HajjDimens.CardCornerRadius))
+                    .background(
+                        if (isServiceRunning) AccentHajjGreen.copy(alpha = 0.12f)
+                        else StatusAmberWarning.copy(alpha = 0.12f)
+                    )
+                    .border(
+                        1.dp,
+                        if (isServiceRunning) AccentHajjGreen.copy(alpha = 0.4f)
+                        else StatusAmberWarning.copy(alpha = 0.4f),
+                        RoundedCornerShape(HajjDimens.CardCornerRadius)
+                    )
+                    .padding(HajjDimens.SpaceMedium)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.GpsFixed,
+                        contentDescription = null,
+                        tint = if (isServiceRunning) AccentHajjGreen else StatusAmberWarning,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = if (isServiceRunning) "Layanan Lokasi Aktif" else "Layanan Lokasi Belum Aktif",
+                            style = TypographyElderlyBody.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            ),
+                            color = PrimaryDarkNavy
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (isServiceRunning) {
+                                "GPS latar belakang memancarkan koordinat terkini ke keluarga Anda secara otomatis."
+                            } else {
+                                "Aktifkan izin lokasi agar pembaruan posisi berjalan otomatis."
+                            },
+                            style = TypographyElderlyBody.copy(fontSize = 14.sp),
+                            color = MutedTextSlate
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
@@ -161,7 +217,7 @@ fun QrShareScreen(
                     }
 
                     Text(
-                        text = "KODE KEDALUWARSA DALAM:",
+                        text = "Berlaku hingga:",
                         style = TypographyElderlyBody.copy(fontWeight = FontWeight.Bold),
                         color = MutedTextSlate
                     )
@@ -195,14 +251,14 @@ fun QrShareScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "KODE TELAH KEDALUWARSA",
+                                text = "Kode Telah Kedaluwarsa",
                                 style = TypographyElderlyTitle,
                                 color = StatusRedError,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Masa berlaku 5 menit telah habis demi keamanan privasi Anda. Silakan tekan tombol 'BUAT KODE BARU' di bawah.",
+                                text = "Masa berlaku 5 menit telah habis demi keamanan privasi Anda. Tekan tombol 'Buat Kode Baru' di bawah.",
                                 style = TypographyElderlyBody,
                                 color = MutedTextSlate,
                                 textAlign = TextAlign.Center
@@ -276,7 +332,7 @@ fun QrShareScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "KETENTUAN PRIVASI:",
+                            text = "Ketentuan Privasi:",
                             style = TypographyElderlyBody.copy(fontWeight = FontWeight.Bold),
                             color = PrimaryDarkNavy
                         )
@@ -285,7 +341,7 @@ fun QrShareScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "• Kode ini hanya dapat digunakan SATU KALI.",
+                        text = "• Kode ini hanya dapat digunakan satu kali.",
                         style = TypographyElderlyBody.copy(fontSize = 16.sp),
                         color = MutedTextSlate
                     )
@@ -326,7 +382,7 @@ fun QrShareScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "BUAT KODE BARU",
+                        text = "Buat Kode Baru",
                         style = TypographyButton
                     )
                 }
@@ -340,7 +396,7 @@ fun QrShareScreen(
                     shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                 ) {
                     Text(
-                        text = "SELESAI / TUTUP",
+                        text = "Selesai",
                         style = TypographyButton
                     )
                 }

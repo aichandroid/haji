@@ -218,7 +218,7 @@ class OtaViewModelTest {
         assertEquals("1.0.0", state.currentVersion)
         assertEquals(ContentSource.BUNDLED_ASSET, state.contentSource)
         assertTrue(state.status is OtaStatus.Idle)
-        assertTrue(state.userNotification?.contains("materi bawaan") == true)
+        assertEquals("Materi berhasil dikembalikan ke versi bawaan aplikasi.", state.userNotification)
         assertFalse(activeFile.exists())
     }
 

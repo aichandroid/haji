@@ -1,0 +1,23 @@
+{
+  "build": "1.0.0 (1)",
+  "checked_on": "2026-12-15",
+  "enforce": false,
+  "checks": {
+    "demo_account": "todo",
+    "live_backend": "pass",
+    "review_notes": "todo",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "todo",
+    "privacy_labels_match_runtime": "todo",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "Aplikasi com.petunjukhaji.app memakai Firebase Anonymous Auth tanpa login email/sandi; gunakan panduan pairing QR 2 perangkat di docs/PLAY_CONSOLE_DECLARATIONS.md.",
+    "live_backend": "Rules Firestore baru pada proyek haji-c19a0 sudah aktif dan lulus uji perilaku langsung (17/17); google-services.json sudah diperbarui dengan com.petunjukhaji.app.",
+    "review_notes": "Salin App Access, Review Notes, dan deklarasi Foreground Service (location) dari docs/PLAY_CONSOLE_DECLARATIONS.md lalu unggah 1 video demo FGS YouTube Unlisted yang menampilkan Prominent Disclosure.",
+    "screenshots_match_build": "Aset grafis Play Store (ikon 512x512, feature graphic 1024x500, 6 tangkapan layar 1080x1920) tersedia di store_assets/.",
+    "account_deletion_device_test": "Uji ulang tombol Hapus Seluruh Data Saya serta alur QR pelacakan di perangkat nyata pada build rilis com.petunjukhaji.app.",
+    "privacy_labels_match_runtime": "Kebijakan Privasi aktif di https://hadis.aismu.my.id/privacy-policy dan sudah disamakan di SettingsScreen.kt; lengkapi form Data Safety dan IARC Content Rating sesuai docs/PLAY_CONSOLE_DECLARATIONS.md.",
+    "iap_reachable_by_reviewer": "Aplikasi 100% gratis tanpa pembelian dalam aplikasi, langganan, atau donasi."
+  }
+}

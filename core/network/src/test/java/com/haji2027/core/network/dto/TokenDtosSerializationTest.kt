@@ -83,6 +83,31 @@ class TokenDtosSerializationTest {
     }
 
     @Test
+    fun `ClaimTokenResponse deserializes with last_location present`() {
+        val rawJson = """
+            {
+              "status": "SUCCESS",
+              "relation_id": "rel_123",
+              "target_user_id": "usr_ayah_123",
+              "paired_at_epoch_ms": 1779600050000,
+              "message": "Penyambungan keluarga berhasil.",
+              "last_location": {
+                "latitude": 21.422487,
+                "longitude": 39.826206,
+                "accuracy_meters": 4.5,
+                "updated_at_epoch_ms": 1779600000000
+              }
+            }
+        """.trimIndent()
+
+        val response = json.decodeFromString<ClaimTokenResponse>(rawJson)
+        assertNotNull(response.lastLocation)
+        assertEquals(21.422487, response.lastLocation!!.latitude, 0.000001)
+        assertEquals(39.826206, response.lastLocation!!.longitude, 0.000001)
+        assertEquals(4.5f, response.lastLocation!!.accuracyMeters, 0.01f)
+    }
+
+    @Test
     fun `RevokeAccessRequest and Response round-trip matches schema`() {
         val requestJson = """{"tracker_user_id":"usr_fatimah_456"}"""
         val request = json.decodeFromString<RevokeAccessRequest>(requestJson)

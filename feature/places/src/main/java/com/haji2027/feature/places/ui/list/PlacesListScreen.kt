@@ -1,5 +1,12 @@
 package com.haji2027.feature.places.ui.list
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,7 +37,8 @@ import androidx.compose.material.icons.filled.Hotel
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Tent
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -40,6 +48,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -47,6 +56,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +76,9 @@ import com.haji2027.core.designsystem.theme.PrimaryDarkNavy
 import com.haji2027.core.designsystem.theme.PrimaryTrustBlue
 import com.haji2027.core.designsystem.theme.SecondarySky
 import com.haji2027.core.designsystem.theme.SurfaceWhite
+import com.haji2027.core.designsystem.theme.TypographyButton
+import com.haji2027.core.designsystem.theme.TypographyElderlyBody
+import com.haji2027.core.designsystem.theme.TypographyElderlyTitle
 import com.haji2027.core.model.PlaceCategory
 import com.haji2027.core.model.SavedPlace
 import com.haji2027.feature.places.domain.BearingCalculator
@@ -80,6 +95,42 @@ fun PlacesListScreen(
     onBackClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    var showLocationDisclosure by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissionsMap: Map<String, Boolean> ->
+        val fine = permissionsMap[android.Manifest.permission.ACCESS_FINE_LOCATION] == true
+        val coarse = permissionsMap[android.Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (fine || coarse) {
+            viewModel.openAddPlaceDialog()
+        } else {
+            // Show rationale when permission denied
+            Toast.makeText(
+                context,
+                "Izin lokasi diperlukan untuk menandai tempat penting di sekitar Anda. Anda dapat mengaktifkannya nanti di Pengaturan.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    val onAddPlaceClick = {
+        val hasFine = ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasFine || hasCoarse) {
+            viewModel.openAddPlaceDialog()
+        } else {
+            showLocationDisclosure = true
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -116,7 +167,7 @@ fun PlacesListScreen(
 
             // Tombol Raksasa: Tandai Tempat Saya
             Button(
-                onClick = { viewModel.openAddPlaceDialog() },
+                onClick = onAddPlaceClick,
                 colors = ButtonDefaults.buttonColors(containerColor = AccentHajjGreen),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -132,7 +183,7 @@ fun PlacesListScreen(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "TANDAI TEMPAT INI",
+                    text = "Tandai Tempat Ini",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = SurfaceWhite
@@ -234,6 +285,61 @@ fun PlacesListScreen(
         }
     }
 
+    if (showLocationDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showLocationDisclosure = false },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = PrimaryTrustBlue,
+                    modifier = Modifier.size(HajjDimens.IconLarge)
+                )
+            },
+            title = {
+                Text(
+                    text = "Pengungkapan Akses Lokasi",
+                    style = TypographyElderlyTitle,
+                    color = PrimaryDarkNavy
+                )
+            },
+            text = {
+                Text(
+                    text = "Akses lokasi GPS hanya digunakan saat aplikasi dibuka untuk menandai titik pintu masjid, hotel, atau tenda serta mengarahkan panah kompas secara offline di perangkat Anda. Data Tempat Saya tidak dikirim ke server.",
+                    style = TypographyElderlyBody,
+                    color = MutedTextSlate
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLocationDisclosure = false
+                        permissionLauncher.launch(
+                            arrayOf(
+                                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                android.Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    },
+                    modifier = Modifier.height(HajjDimens.MinTouchTargetSize),
+                    colors = ButtonDefaults.buttonColors(containerColor = AccentHajjGreen),
+                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                ) {
+                    Text("Setuju & Lanjutkan", style = TypographyButton, color = SurfaceWhite)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showLocationDisclosure = false },
+                    modifier = Modifier.height(HajjDimens.MinTouchTargetSize),
+                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                ) {
+                    Text("Nanti Saja", style = TypographyButton, color = PrimaryDarkNavy)
+                }
+            }
+        )
+    }
+
     if (uiState.showAddDialog) {
         AddPlaceDialog(
             isSampling = uiState.isSamplingGps,
@@ -314,10 +420,11 @@ private fun PlaceItemCard(
                 }
             }
 
-            if (!place.notes.isNullOrBlank()) {
+            val notes = place.notes
+            if (!notes.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = place.notes,
+                    text = notes,
                     fontSize = 14.sp,
                     color = MutedTextSlate,
                     lineHeight = 20.sp
@@ -369,7 +476,7 @@ private fun PlaceItemCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "MENUJU TEMPAT (PANAH) >>",
+                    text = "Menuju Tempat (Panduan Panah)",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = SurfaceWhite
@@ -383,7 +490,7 @@ private fun getCategoryIconAndColor(category: PlaceCategory): Pair<ImageVector, 
     return when (category) {
         PlaceCategory.DOOR -> Pair(Icons.Default.DoorFront, PrimaryTrustBlue)
         PlaceCategory.HOTEL -> Pair(Icons.Default.Hotel, SecondarySky)
-        PlaceCategory.CAMP -> Pair(Icons.Default.Tent, AccentHajjGreen)
+        PlaceCategory.CAMP -> Pair(Icons.Default.Home, AccentHajjGreen)
         PlaceCategory.BUS -> Pair(Icons.Default.DirectionsBus, CompassAccuracyFair)
         PlaceCategory.OTHER -> Pair(Icons.Default.Place, MutedTextSlate)
     }

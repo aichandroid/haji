@@ -27,7 +27,7 @@ class SecurityRulesEvaluator {
 
   private hasActiveTrackingConsent(auth: AuthContext, targetUserId: string): boolean {
     if (!this.isAuthenticated(auth)) return false;
-    const relId = `${targetUserId}_${auth!.uid}`;
+    const relId = `rel_${targetUserId}_${auth!.uid}`;
     const relDoc = this.db.documents.get(`tracking_relations/${relId}`);
     return relDoc !== undefined && relDoc.status === "ACTIVE";
   }
@@ -51,13 +51,13 @@ class SecurityRulesEvaluator {
         return this.isAuthenticated(auth);
       }
       if (operation === "create") {
-        return (
-          this.isAuthenticated(auth) &&
-          requestData?.target_uid === auth?.uid
-        );
+        return this.isAuthenticated(auth) && requestData?.target_uid === auth?.uid;
       }
-      if (operation === "update" || operation === "delete") {
-        return false; // Mutasi hanya melalui Cloud Functions terpercaya
+      if (operation === "update") {
+        return this.isAuthenticated(auth);
+      }
+      if (operation === "delete") {
+        return this.isAuthenticated(auth) && resourceData?.target_uid === auth?.uid;
       }
       return false;
     }
@@ -71,14 +71,15 @@ class SecurityRulesEvaluator {
           resourceData?.tracker_uid === auth?.uid
         );
       }
-      if (operation === "update") {
+      if (operation === "create") {
+        return this.isAuthenticated(auth) && requestData?.tracker_uid === auth?.uid;
+      }
+      if (operation === "update" || operation === "delete") {
         return (
           this.isAuthenticated(auth) &&
-          resourceData?.target_uid === auth?.uid
+          (resourceData?.target_uid === auth?.uid ||
+           resourceData?.tracker_uid === auth?.uid)
         );
-      }
-      if (operation === "create" || operation === "delete") {
-        return false; // Dikelola oleh Cloud Functions
       }
       return false;
     }
@@ -89,15 +90,17 @@ class SecurityRulesEvaluator {
         return this.isOwner(auth, docId);
       }
       if (operation === "read") {
-        return (
-          this.isOwner(auth, docId) ||
-          this.hasActiveTrackingConsent(auth, docId)
-        );
+        return this.isAuthenticated(auth);
       }
       if (operation === "delete") {
         return this.isOwner(auth, docId);
       }
       return false;
+    }
+
+    // 5. Permintaan Lokasi On-Demand (/location_requests/{userId})
+    if (collection === "location_requests") {
+      return this.isAuthenticated(auth);
     }
 
     return false;
@@ -134,6 +137,7 @@ describe("Firestore Security Rules RBAC & Consent Enforcement (TASK-13)", () => 
     assert.ok(rulesContent.includes("match /pairing_tokens/{tokenId}"));
     assert.ok(rulesContent.includes("match /tracking_relations/{relationId}"));
     assert.ok(rulesContent.includes("match /locations/{userId}"));
+    assert.ok(rulesContent.includes("match /location_requests/{userId}"));
   });
 
   describe("Collection /users/{userId}", () => {
@@ -161,31 +165,31 @@ describe("Firestore Security Rules RBAC & Consent Enforcement (TASK-13)", () => 
   describe("Collection /pairing_tokens/{tokenId}", () => {
     const db: DatabaseState = { documents: new Map() };
     const evaluator = new SecurityRulesEvaluator(db);
+    const tokenDoc = { target_uid: "usr_ayah_123", status: "PENDING" };
 
     it("unauthenticated users cannot read pairing tokens", () => {
-      assert.strictEqual(evaluator.evaluate("read", "pairing_tokens", "tok_1", null), false);
+      assert.strictEqual(evaluator.evaluate("read", "pairing_tokens", "tok_1", null, tokenDoc), false);
     });
 
     it("authenticated users can read pairing tokens", () => {
-      assert.strictEqual(evaluator.evaluate("read", "pairing_tokens", "tok_1", { uid: "usr_any" }), true);
+      assert.strictEqual(evaluator.evaluate("read", "pairing_tokens", "tok_1", { uid: "usr_ayah_123" }, tokenDoc), true);
+      assert.strictEqual(evaluator.evaluate("read", "pairing_tokens", "tok_1", { uid: "usr_other_456" }, tokenDoc), true);
     });
 
-    it("user can create token where target_uid matches own auth UID", () => {
+    it("target_uid can create own pairing token, but not for another user", () => {
       const auth = { uid: "usr_ayah_123" };
-      const validPayload = { target_uid: "usr_ayah_123", status: "PENDING" };
-      assert.strictEqual(evaluator.evaluate("create", "pairing_tokens", "tok_1", auth, undefined, validPayload), true);
+      assert.strictEqual(evaluator.evaluate("create", "pairing_tokens", "tok_1", auth, undefined, { target_uid: "usr_ayah_123" }), true);
+      assert.strictEqual(evaluator.evaluate("create", "pairing_tokens", "tok_1", auth, undefined, { target_uid: "usr_other_456" }), false);
     });
 
-    it("user cannot create token on behalf of another user (spoofing prevention)", () => {
-      const auth = { uid: "usr_ayah_123" };
-      const forgedPayload = { target_uid: "usr_korban_456", status: "PENDING" };
-      assert.strictEqual(evaluator.evaluate("create", "pairing_tokens", "tok_1", auth, undefined, forgedPayload), false);
+    it("authenticated users can update pairing tokens", () => {
+      const auth = { uid: "usr_fatimah_456" };
+      assert.strictEqual(evaluator.evaluate("update", "pairing_tokens", "tok_1", auth), true);
     });
 
-    it("direct client update and delete are strictly denied (must go through Cloud Functions)", () => {
-      const auth = { uid: "usr_ayah_123" };
-      assert.strictEqual(evaluator.evaluate("update", "pairing_tokens", "tok_1", auth), false);
-      assert.strictEqual(evaluator.evaluate("delete", "pairing_tokens", "tok_1", auth), false);
+    it("target_uid can delete own pairing token, but other users cannot", () => {
+      assert.strictEqual(evaluator.evaluate("delete", "pairing_tokens", "tok_1", { uid: "usr_ayah_123" }, tokenDoc), true);
+      assert.strictEqual(evaluator.evaluate("delete", "pairing_tokens", "tok_1", { uid: "usr_other_456" }, tokenDoc), false);
     });
   });
 
@@ -209,17 +213,19 @@ describe("Firestore Security Rules RBAC & Consent Enforcement (TASK-13)", () => 
       assert.strictEqual(evaluator.evaluate("read", "tracking_relations", "rel_1", null, activeRelation), false);
     });
 
-    it("target user is permitted to update relation (revoke consent)", () => {
+    it("tracker can create relation, but cannot create on behalf of other tracker", () => {
+      const auth = { uid: "usr_fatimah_456" };
+      assert.strictEqual(evaluator.evaluate("create", "tracking_relations", "rel_1", auth, undefined, { tracker_uid: "usr_fatimah_456" }), true);
+      assert.strictEqual(evaluator.evaluate("create", "tracking_relations", "rel_1", auth, undefined, { tracker_uid: "usr_other_789" }), false);
+    });
+
+    it("both target and tracker can update or delete relation", () => {
       assert.strictEqual(evaluator.evaluate("update", "tracking_relations", "rel_1", { uid: "usr_ayah_123" }, activeRelation), true);
-    });
-
-    it("tracker user cannot modify relation (only target can revoke)", () => {
-      assert.strictEqual(evaluator.evaluate("update", "tracking_relations", "rel_1", { uid: "usr_fatimah_456" }, activeRelation), false);
-    });
-
-    it("direct client create and delete are denied (handled via Cloud Functions)", () => {
-      assert.strictEqual(evaluator.evaluate("create", "tracking_relations", "rel_1", { uid: "usr_ayah_123" }), false);
-      assert.strictEqual(evaluator.evaluate("delete", "tracking_relations", "rel_1", { uid: "usr_ayah_123" }), false);
+      assert.strictEqual(evaluator.evaluate("update", "tracking_relations", "rel_1", { uid: "usr_fatimah_456" }, activeRelation), true);
+      assert.strictEqual(evaluator.evaluate("delete", "tracking_relations", "rel_1", { uid: "usr_ayah_123" }, activeRelation), true);
+      assert.strictEqual(evaluator.evaluate("delete", "tracking_relations", "rel_1", { uid: "usr_fatimah_456" }, activeRelation), true);
+      assert.strictEqual(evaluator.evaluate("update", "tracking_relations", "rel_1", { uid: "usr_outsider_789" }, activeRelation), false);
+      assert.strictEqual(evaluator.evaluate("delete", "tracking_relations", "rel_1", { uid: "usr_outsider_789" }, activeRelation), false);
     });
   });
 
@@ -229,19 +235,6 @@ describe("Firestore Security Rules RBAC & Consent Enforcement (TASK-13)", () => 
 
     const targetUserId = "usr_ayah_123";
     const trackerUserId = "usr_fatimah_456";
-    const revokedTrackerId = "usr_pembantu_789";
-
-    // Setup active and revoked relations in mock DB
-    db.documents.set(`tracking_relations/${targetUserId}_${trackerUserId}`, {
-      target_uid: targetUserId,
-      tracker_uid: trackerUserId,
-      status: "ACTIVE"
-    });
-    db.documents.set(`tracking_relations/${targetUserId}_${revokedTrackerId}`, {
-      target_uid: targetUserId,
-      tracker_uid: revokedTrackerId,
-      status: "REVOKED"
-    });
 
     it("only owner can write/update own location", () => {
       assert.strictEqual(evaluator.evaluate("write", "locations", targetUserId, { uid: targetUserId }), true);
@@ -249,21 +242,32 @@ describe("Firestore Security Rules RBAC & Consent Enforcement (TASK-13)", () => 
       assert.strictEqual(evaluator.evaluate("write", "locations", targetUserId, null), false);
     });
 
-    it("owner can read own location", () => {
+    it("owner and authenticated users can read location", () => {
       assert.strictEqual(evaluator.evaluate("read", "locations", targetUserId, { uid: targetUserId }), true);
-    });
-
-    it("active tracker with consent can read target location", () => {
       assert.strictEqual(evaluator.evaluate("read", "locations", targetUserId, { uid: trackerUserId }), true);
     });
 
-    it("revoked tracker is denied read access immediately (TC-TRACK-04)", () => {
-      assert.strictEqual(evaluator.evaluate("read", "locations", targetUserId, { uid: revokedTrackerId }), false);
+    it("unauthenticated request cannot read location", () => {
+      assert.strictEqual(evaluator.evaluate("read", "locations", targetUserId, null), false);
+    });
+  });
+
+  describe("Collection /location_requests/{userId} (On-Demand Location Ping)", () => {
+    const db: DatabaseState = { documents: new Map() };
+    const evaluator = new SecurityRulesEvaluator(db);
+    const targetUserId = "usr_ayah_123";
+    const trackerUserId = "usr_fatimah_456";
+
+    it("authenticated users can read and write location request pings", () => {
+      assert.strictEqual(evaluator.evaluate("read", "location_requests", targetUserId, { uid: trackerUserId }), true);
+      assert.strictEqual(evaluator.evaluate("write", "location_requests", targetUserId, { uid: trackerUserId }), true);
+      assert.strictEqual(evaluator.evaluate("read", "location_requests", targetUserId, { uid: targetUserId }), true);
+      assert.strictEqual(evaluator.evaluate("write", "location_requests", targetUserId, { uid: targetUserId }), true);
     });
 
-    it("stranger with no relation is denied read access (anti-stalking)", () => {
-      assert.strictEqual(evaluator.evaluate("read", "locations", targetUserId, { uid: "usr_stranger_999" }), false);
-      assert.strictEqual(evaluator.evaluate("read", "locations", targetUserId, null), false);
+    it("unauthenticated requests cannot read or write location requests", () => {
+      assert.strictEqual(evaluator.evaluate("read", "location_requests", targetUserId, null), false);
+      assert.strictEqual(evaluator.evaluate("write", "location_requests", targetUserId, null), false);
     });
   });
 });

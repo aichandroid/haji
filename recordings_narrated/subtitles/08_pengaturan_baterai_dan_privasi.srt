@@ -1,0 +1,34 @@
+1
+00:00:01,000 --> 00:00:05,650
+Buka tab Pengaturan untuk melihat
+panduan Ketahanan Baterai dan Pelacakan.
+
+2
+00:00:05,860 --> 00:00:09,723
+Ikuti tiga langkah yang disarankan
+serta pintasan Auto Start
+
+3
+00:00:09,840 --> 00:00:13,850
+agar sistem ponsel tidak mematikan
+pelacakan saat layar mati.
+
+4
+00:00:20,000 --> 00:00:23,160
+Di bagian Privasi, tombol
+Hapus Seluruh Data Saya
+
+5
+00:00:23,200 --> 00:00:26,410
+menghapus data lokal dan
+server secara permanen.
+
+6
+00:00:26,560 --> 00:00:29,040
+Proses ini melewati
+dua tahap konfirmasi
+
+7
+00:00:29,080 --> 00:00:32,640
+hingga muncul pemberitahuan
+Data Berhasil Dihapus.

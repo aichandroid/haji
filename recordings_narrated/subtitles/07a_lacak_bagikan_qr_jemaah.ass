@@ -1,0 +1,17 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,44,&H00FFFFFF,&H000000FF,&H382A1B0F,&H00000000,-1,0,0,0,100,100,0,0,3,12,0,2,64,64,225,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.80,0:00:04.55,Default,,0,0,0,,Buka tab Lacak dan pastikan\NLayanan Lokasi berstatus aktif.
+Dialogue: 0,0:00:04.86,0:00:09.61,Default,,0,0,0,,Ketuk Bagikan Lokasi Saya untuk membuat\Nkode QR aman yang berlaku 5 menit.
+Dialogue: 0,0:00:09.74,0:00:11.78,Default,,0,0,0,,Kode ini hanya bisa\Ndipakai satu kali,
+Dialogue: 0,0:00:11.82,0:00:15.33,Default,,0,0,0,,dan izin pelacakan dapat\NAnda cabut kapan saja.

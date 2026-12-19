@@ -56,8 +56,8 @@ class HomeViewModelTest {
 
     @Test
     fun `viewModel loads active day matching 9 Zulhijah as Hari Arafah`() = testScope.runTest {
-        // 20 Mei 2027 = 9 Zulhijah 1448 H
-        val arafahDate = LocalDate.of(2027, 5, 20)
+        // 15 Mei 2027 = 9 Zulhijah 1448 H (Umm al-Qura)
+        val arafahDate = LocalDate.of(2027, 5, 15)
 
         val viewModel = HomeViewModel(
             guideRepository = guideRepository,
@@ -76,9 +76,48 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `viewModel loads active day matching 11, 12, and 13 Zulhijah`() = testScope.runTest {
+        // 17 Mei 2027 = 11 Zulhijah 1448 H (Hari Tasyrik 1)
+        val day11Date = LocalDate.of(2027, 5, 17)
+        val vm11 = HomeViewModel(
+            guideRepository = guideRepository,
+            checklistRepository = fakeChecklistRepository,
+            currentDateProvider = { day11Date }
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals("day_11_zulhijah", vm11.uiState.value.activeDay!!.dayId)
+        assertTrue(vm11.uiState.value.isHajjPeakActive)
+        assertTrue(vm11.uiState.value.hijriDateFormatted.contains("11 Zulhijah"))
+
+        // 18 Mei 2027 = 12 Zulhijah 1448 H (Hari Tasyrik 2)
+        val day12Date = LocalDate.of(2027, 5, 18)
+        val vm12 = HomeViewModel(
+            guideRepository = guideRepository,
+            checklistRepository = fakeChecklistRepository,
+            currentDateProvider = { day12Date }
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals("day_12_zulhijah", vm12.uiState.value.activeDay!!.dayId)
+        assertTrue(vm12.uiState.value.isHajjPeakActive)
+        assertTrue(vm12.uiState.value.hijriDateFormatted.contains("12 Zulhijah"))
+
+        // 19 Mei 2027 = 13 Zulhijah 1448 H (Hari Tasyrik 3)
+        val day13Date = LocalDate.of(2027, 5, 19)
+        val vm13 = HomeViewModel(
+            guideRepository = guideRepository,
+            checklistRepository = fakeChecklistRepository,
+            currentDateProvider = { day13Date }
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals("day_13_zulhijah", vm13.uiState.value.activeDay!!.dayId)
+        assertTrue(vm13.uiState.value.isHajjPeakActive)
+        assertTrue(vm13.uiState.value.hijriDateFormatted.contains("13 Zulhijah"))
+    }
+
+    @Test
     fun `viewModel applies manual offset to advance from 8 to 9 Zulhijah`() = testScope.runTest {
-        // 19 Mei 2027 = 8 Zulhijah 1448 H (Hari Tarwiyah)
-        val tarwiyahDate = LocalDate.of(2027, 5, 19)
+        // 14 Mei 2027 = 8 Zulhijah 1448 H (Hari Tarwiyah - Umm al-Qura)
+        val tarwiyahDate = LocalDate.of(2027, 5, 14)
 
         val viewModel = HomeViewModel(
             guideRepository = guideRepository,
@@ -127,6 +166,7 @@ class HomeViewModelTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertEquals(1, viewModel.uiState.value.completedStepsToday)
+        assertTrue("completedStepIds should contain firstStepId", viewModel.uiState.value.completedStepIds.contains(firstStepId))
         val expectedPercent = (1 * 100) / totalSteps
         assertEquals(expectedPercent, viewModel.uiState.value.progressPercentage)
     }

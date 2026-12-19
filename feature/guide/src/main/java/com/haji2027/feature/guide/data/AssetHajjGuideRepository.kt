@@ -16,7 +16,7 @@ class AssetHajjGuideRepository(
 
     override suspend fun getContentPackage(): HajjContentPackage {
         return cachedPackage ?: synchronized(this) {
-            cachedPackage ?: HajjContentParser.parse(jsonContentProvider()).also {
+            cachedPackage ?: HajjContentParser.parseJson(jsonContentProvider()).getOrThrow().also {
                 cachedPackage = it
             }
         }

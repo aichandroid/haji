@@ -1,0 +1,30 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,44,&H00FFFFFF,&H000000FF,&H382A1B0F,&H00000000,-1,0,0,0,100,100,0,0,3,12,0,2,64,64,225,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:02.00,0:00:06.77,Default,,0,0,0,,Di ponsel anggota keluarga, buka tab\NLacak lalu pilih Pindai QR Keluarga.
+Dialogue: 0,0:00:07.16,0:00:10.58,Default,,0,0,0,,Arahkan kamera langsung ke\Nkode QR di ponsel jemaah
+Dialogue: 0,0:00:10.62,0:00:12.29,Default,,0,0,0,,untuk terhubung otomatis.
+Dialogue: 0,0:00:12.48,0:00:14.52,Default,,0,0,0,,Di tempat redup,\Naktifkan lampu senter
+Dialogue: 0,0:00:14.56,0:00:17.37,Default,,0,0,0,,lewat tombol di sudut\Nkanan atas pemindai.
+Dialogue: 0,0:00:28.50,0:00:31.01,Default,,0,0,0,,Jika pemindaian kamera\Ntidak memungkinkan,
+Dialogue: 0,0:00:31.16,0:00:36.19,Default,,0,0,0,,pindah ke tab Input Manual lalu\Ntempelkan token pasangan dari jemaah.
+Dialogue: 0,0:00:36.46,0:00:39.50,Default,,0,0,0,,Setelah itu, tulis nama\Npanggilan Anda dan pilih label
+Dialogue: 0,0:00:39.54,0:00:43.20,Default,,0,0,0,,hubungan keluarga seperti Anak\Nagar jemaah mengenali siapa
+Dialogue: 0,0:00:43.24,0:00:47.36,Default,,0,0,0,,yang memantaunya, lalu\Nketuk Hubungkan Pelacakan.
+Dialogue: 0,0:01:05.50,0:01:10.51,Default,,0,0,0,,Setelah muncul tanda Pelacakan Terhubung,\Nketuk Lihat Lokasi dan Navigasi.
+Dialogue: 0,0:01:10.94,0:01:14.22,Default,,0,0,0,,Aplikasi menampilkan alamat\Nterkini jemaah di Makkah
+Dialogue: 0,0:01:14.26,0:01:17.43,Default,,0,0,0,,yang diperbarui\Notomatis tiap 15 detik,
+Dialogue: 0,0:01:17.48,0:01:20.83,Default,,0,0,0,,berisi titik koordinat dan\Npilihan rute Google Maps.
+Dialogue: 0,0:01:26.20,0:01:29.75,Default,,0,0,0,,Ketuk Navigasi Panah Spasial\Nuntuk panduan arah langsung.
+Dialogue: 0,0:01:29.94,0:01:32.96,Default,,0,0,0,,Panah kompas bergerak\Nmengikuti arah ponsel,
+Dialogue: 0,0:01:33.00,0:01:38.42,Default,,0,0,0,,dilengkapi Radar Posisi hingga 500\Nmeter, serta tombol rute Google Maps.

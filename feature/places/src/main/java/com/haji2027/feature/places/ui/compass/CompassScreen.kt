@@ -83,7 +83,7 @@ fun CompassScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "MENUJU: ${targetName.uppercase()}",
+                        text = "Menuju: $targetName",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = PrimaryDarkNavy,
@@ -134,7 +134,7 @@ fun CompassScreen(
 
             // Indikator Jarak Garis Lurus
             Text(
-                text = "JARAK GARIS LURUS",
+                text = "Jarak Garis Lurus",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = MutedTextSlate,
@@ -256,7 +256,7 @@ fun CompassScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "KALIBRASI",
+                        text = "Kalibrasi",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = PrimaryDarkNavy
@@ -279,7 +279,7 @@ fun CompassScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "HAPUS",
+                        text = "Hapus",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = StatusRedError
@@ -310,7 +310,7 @@ fun CompassScreen(
             },
             text = {
                 Text(
-                    text = "Apakah Anda yakin ingin menghapus \"$targetName\" dari daftar tempat tersimpan?",
+                    text = "Hapus \"$targetName\" dari daftar tempat tersimpan?",
                     fontSize = 14.sp,
                     color = MutedTextSlate
                 )
@@ -322,7 +322,7 @@ fun CompassScreen(
                     modifier = Modifier.height(48.dp),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("YA, HAPUS", fontWeight = FontWeight.Bold, color = SurfaceWhite)
+                    Text("Hapus", fontWeight = FontWeight.Bold, color = SurfaceWhite)
                 }
             },
             dismissButton = {
@@ -331,7 +331,7 @@ fun CompassScreen(
                     modifier = Modifier.height(48.dp),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("BATAL", color = PrimaryDarkNavy)
+                    Text("Batal", color = PrimaryDarkNavy)
                 }
             },
             containerColor = SurfaceWhite,

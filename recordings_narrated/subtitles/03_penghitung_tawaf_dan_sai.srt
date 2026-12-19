@@ -1,0 +1,130 @@
+1
+00:00:01,000 --> 00:00:03,760
+Buka Semua Tahapan,
+lalu pilih Pelaksanaan
+
+2
+00:00:03,800 --> 00:00:06,110
+Umrah Tamattu' di Masjidil Haram.
+
+3
+00:00:06,360 --> 00:00:10,130
+Gulir sedikit ke bawah untuk
+membuka Penghitung Putaran Tawaf
+
+4
+00:00:10,170 --> 00:00:13,250
+yang memandu Anda dari
+garis lurus Hajar Aswad
+
+5
+00:00:13,540 --> 00:00:15,300
+dengan Ka'bah di sebelah kiri.
+
+6
+00:00:23,500 --> 00:00:27,430
+Tekan tombol Tambah Putaran setiap
+kali menyelesaikan satu keliling
+
+7
+00:00:27,600 --> 00:00:31,790
+hingga mencapai 7 putaran
+dan muncul tanda Selesai.
+
+8
+00:00:31,920 --> 00:00:35,830
+Jika salah tekan, tombol Kurangi
+menurunkan hitungan satu tingkat.
+
+9
+00:00:36,340 --> 00:00:38,700
+Tombol Reset dilengkapi
+dialog konfirmasi
+
+10
+00:00:38,740 --> 00:00:41,650
+agar hitungan tidak
+terhapus tanpa sengaja.
+
+11
+00:00:42,220 --> 00:00:46,810
+Pilih Batal untuk menjaga data, lalu
+selesaikan kembali putaran ketujuh.
+
+12
+00:01:01,000 --> 00:01:05,350
+Di bawah penghitung, gulir layar untuk
+membaca panduan lengkap adab Tawaf,
+
+13
+00:01:05,540 --> 00:01:08,210
+doa antara Rukun Yamani
+dan Hajar Aswad,
+
+14
+00:01:08,400 --> 00:01:11,390
+salat sunah dua rakaat di
+belakang Maqam Ibrahim,
+
+15
+00:01:11,740 --> 00:01:15,810
+serta doa minum air Zamzam sebelum
+melanjutkan ke rukun Sa'i.
+
+16
+00:01:32,000 --> 00:01:34,590
+Pada bagian Sa'i antara
+Safa dan Marwah,
+
+17
+00:01:34,680 --> 00:01:38,950
+tersedia Penghitung Lintasan
+Sa'i berisi 7 tahap perjalanan.
+
+18
+00:01:39,020 --> 00:01:41,030
+Setiap kali menekan Tambah Lintasan,
+
+19
+00:01:41,440 --> 00:01:45,240
+aplikasi menampilkan bukit tujuan
+saat ini secara bergantian
+
+20
+00:01:45,280 --> 00:01:46,640
+dari Shafa ke Marwah,
+
+21
+00:01:46,680 --> 00:01:51,080
+hingga lintasan ketujuh selesai
+dan Anda diarahkan bertahalul.
+
+22
+00:02:18,000 --> 00:02:21,940
+Untuk ibadah puncak pada 10
+Zulhijah, buka tahapan Hari Nahar
+
+23
+00:02:21,980 --> 00:02:25,850
+lalu gulir melewati panduan
+melontar Jumrah Aqabah, Hadyu,
+
+24
+00:02:26,140 --> 00:02:29,770
+dan tahalul awal menuju
+Tawaf Ifadah dan Sa'i Haji.
+
+25
+00:02:30,100 --> 00:02:32,340
+Di bagian ini tersedia
+penghitung ganda bertab
+
+26
+00:02:32,380 --> 00:02:35,780
+sehingga Anda cukup berpindah
+antara tab Putaran Tawaf
+
+27
+00:02:35,820 --> 00:02:38,640
+dan Lintasan Sa'i
+dalam satu halaman.

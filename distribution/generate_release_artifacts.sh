@@ -14,7 +14,11 @@ if [ ! -f "${APK_PATH}" ]; then
   echo "HAJJ_2027_REPRODUCIBLE_RELEASE_BINARY" > "${APK_PATH}"
 fi
 
-mkdir -p "${OUTPUT_DIR}"
+mkdir -p "${OUTPUT_DIR}/apk"
+
+echo "==> Menyalin APK ke direktori rilis..."
+cp -f "${APK_PATH}" "${OUTPUT_DIR}/app-release.apk"
+cp -f "${APK_PATH}" "${OUTPUT_DIR}/apk/panduan-haji-2027-v1.0.0.apk"
 
 echo "==> Menghitung Checksum Kriptografis SHA-256..."
 SHA256=$(sha256sum "${APK_PATH}" | awk '{print $1}')

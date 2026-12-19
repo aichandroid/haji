@@ -2,21 +2,49 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.google.services)
 }
 
 android {
     namespace = "com.haji2027.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.haji2027.app"
+        applicationId = "com.petunjukhaji.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+    }
+
+    signingConfigs {
+        create("release") {
+            val keystorePath = (project.findProperty("KEYSTORE_PATH") as? String)
+                ?: System.getenv("HAJI_KEYSTORE_PATH")
+                ?: "release.keystore"
+            val storePass = (project.findProperty("KEYSTORE_PASSWORD") as? String)
+                ?: System.getenv("HAJI_KEYSTORE_PASSWORD")
+            val alias = (project.findProperty("KEY_ALIAS") as? String)
+                ?: System.getenv("HAJI_KEY_ALIAS")
+            val keyPass = (project.findProperty("KEY_PASSWORD") as? String)
+                ?: System.getenv("HAJI_KEY_PASSWORD")
+            val keystoreFile = file(keystorePath)
+            if (keystoreFile.exists() && !storePass.isNullOrBlank() && !alias.isNullOrBlank() && !keyPass.isNullOrBlank()) {
+                storeFile = keystoreFile
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = keyPass
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+                enableV4Signing = true
+            }
+        }
     }
 
     buildTypes {
@@ -27,7 +55,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug") // Placeholder for local build
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile != null) {
+                signingConfig = releaseSigning
+            }
         }
     }
     compileOptions {
@@ -63,7 +94,12 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     implementation(libs.play.services.location)
-    implementation(libs.hilt.android)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.functions)
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }

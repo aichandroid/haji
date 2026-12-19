@@ -19,22 +19,31 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,15 +59,27 @@ import com.haji2027.core.designsystem.theme.HajjDimens
 import com.haji2027.core.designsystem.theme.MutedTextSlate
 import com.haji2027.core.designsystem.theme.PrimaryDarkNavy
 import com.haji2027.core.designsystem.theme.PrimaryTrustBlue
+import com.haji2027.core.designsystem.theme.SecondarySky
 import com.haji2027.core.designsystem.theme.StatusAmberWarning
 import com.haji2027.core.designsystem.theme.StatusRedError
 import com.haji2027.core.designsystem.theme.SurfaceWhite
 import com.haji2027.core.designsystem.theme.TypographyButton
 import com.haji2027.core.designsystem.theme.TypographyElderlyBody
 import com.haji2027.core.designsystem.theme.TypographyElderlyTitle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.haji2027.feature.tracking.domain.AndroidReverseGeocoder
+import com.haji2027.feature.tracking.ui.TrackedPersonItem
 import com.haji2027.feature.tracking.ui.TrackingTab
 import com.haji2027.feature.tracking.ui.TrackingViewModel
+import com.haji2027.feature.tracking.ui.compass.FamilyCompassScreen
 import com.haji2027.feature.tracking.ui.consent.ConsentManagerScreen
+import com.haji2027.feature.tracking.ui.family.TrackedFamilyScreen
 import com.haji2027.feature.tracking.ui.scan.QrScanScreen
 import com.haji2027.feature.tracking.ui.share.QrShareScreen
 
@@ -72,6 +93,112 @@ fun TrackingMainScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    var showLocationDisclosure by remember { mutableStateOf(false) }
+
+    LaunchedEffect(context) {
+        viewModel.setReverseGeocoder(AndroidReverseGeocoder(context))
+    }
+
+    LaunchedEffect(Unit) {
+        val hasFine = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        if ((hasFine || hasCoarse) && !uiState.isServiceRunning) {
+            viewModel.startTrackingService(context)
+        }
+    }
+
+    BackHandler(enabled = uiState.currentTab != TrackingTab.MAIN) {
+        viewModel.navigateBack()
+    }
+
+    val locationPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        arrayOf(
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION,
+            android.Manifest.permission.POST_NOTIFICATIONS
+        )
+    } else {
+        arrayOf(
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { perms: Map<String, Boolean> ->
+        val fineGranted = perms[android.Manifest.permission.ACCESS_FINE_LOCATION] == true
+        val coarseGranted = perms[android.Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (fineGranted || coarseGranted) {
+            viewModel.startTrackingService(context)
+        } else {
+            viewModel.showFeedbackMessage("Izin akses lokasi diperlukan untuk mengaktifkan pelacakan keluarga.")
+        }
+    }
+
+    val onStartTrackingWithPermission = {
+        val hasFine = ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasFine || hasCoarse) {
+            viewModel.startTrackingService(context)
+        } else {
+            showLocationDisclosure = true
+        }
+    }
+
+    LaunchedEffect(uiState.currentTab) {
+        if (uiState.currentTab == TrackingTab.SHARE_QR) {
+            val hasFine = ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            val hasCoarse = ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (hasFine || hasCoarse) {
+                viewModel.startTrackingService(context)
+            } else {
+                showLocationDisclosure = true
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val hasFine = ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if ((hasFine || hasCoarse) && !uiState.isServiceRunning) {
+            viewModel.startTrackingService(context)
+        }
+    }
+
+    DisposableEffect(Unit) {
+        viewModel.startPollingTrackedLocations()
+        onDispose {
+            viewModel.stopPollingTrackedLocations()
+        }
+    }
 
     when (uiState.currentTab) {
         TrackingTab.SHARE_QR -> {
@@ -79,6 +206,7 @@ fun TrackingMainScreen(
                 shareState = uiState.shareQrState,
                 onGenerateNewCode = { viewModel.generateNewQrToken() },
                 onClose = { viewModel.navigateBack() },
+                isServiceRunning = uiState.isServiceRunning,
                 modifier = modifier
             )
         }
@@ -89,6 +217,20 @@ fun TrackingMainScreen(
                 onClaimToken = { qr, label -> viewModel.claimScannedQr(qr, label) },
                 onResetClaimState = { viewModel.resetClaimState() },
                 onBack = { viewModel.navigateBack() },
+                onViewTrackedFamily = { viewModel.navigateTo(TrackingTab.TRACKED_FAMILY) },
+                modifier = modifier
+            )
+        }
+
+        TrackingTab.TRACKED_FAMILY -> {
+            TrackedFamilyScreen(
+                trackedPersons = uiState.trackedPersons,
+                onRefreshAddress = { id -> viewModel.refreshTrackedPersonAddress(id) },
+                onRefreshAll = { viewModel.refreshAllTrackedAddresses() },
+                onNavigateToScan = { viewModel.navigateTo(TrackingTab.SCAN_QR) },
+                onBack = { viewModel.navigateBack() },
+                onDeletePerson = { id -> viewModel.removeTrackedPerson(id) },
+                onNavigateToCompass = { person -> viewModel.openFamilyCompass(person) },
                 modifier = modifier
             )
         }
@@ -100,8 +242,9 @@ fun TrackingMainScreen(
                 revokingTrackerId = uiState.revokingTrackerId,
                 onRevokeConsent = { id -> viewModel.revokeConsent(id) },
                 onStopAllTracking = { viewModel.stopAllTracking(context) },
-                onStartTracking = { viewModel.startTrackingService(context) },
+                onStartTracking = onStartTrackingWithPermission,
                 onBack = { viewModel.navigateBack() },
+                onRefresh = { viewModel.refreshActiveTrackers() },
                 modifier = modifier
             )
         }
@@ -110,16 +253,82 @@ fun TrackingMainScreen(
             TrackingHubContent(
                 isServiceRunning = uiState.isServiceRunning,
                 activeTrackerCount = uiState.activeTrackers.size,
+                trackedPersons = uiState.trackedPersons,
                 feedbackMessage = uiState.userFeedbackMessage,
                 onDismissFeedback = { viewModel.clearFeedbackMessage() },
-                onStartTracking = { viewModel.startTrackingService(context) },
+                onStartTracking = onStartTrackingWithPermission,
                 onStopTracking = { viewModel.stopAllTracking(context) },
                 onNavigateToShare = { viewModel.navigateTo(TrackingTab.SHARE_QR) },
                 onNavigateToScan = { viewModel.navigateTo(TrackingTab.SCAN_QR) },
                 onNavigateToConsent = { viewModel.navigateTo(TrackingTab.CONSENT_LIST) },
+                onNavigateToTracked = { viewModel.navigateTo(TrackingTab.TRACKED_FAMILY) },
                 modifier = modifier
             )
         }
+
+        TrackingTab.FAMILY_COMPASS -> {
+            val target = uiState.activeCompassTarget
+            if (target != null) {
+                FamilyCompassScreen(
+                    target = target,
+                    currentLocation = uiState.currentLocation,
+                    onBackClick = { viewModel.closeFamilyCompass() },
+                    modifier = modifier
+                )
+            } else {
+                viewModel.closeFamilyCompass()
+            }
+        }
+    }
+
+    if (showLocationDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showLocationDisclosure = false },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = PrimaryTrustBlue,
+                    modifier = Modifier.size(HajjDimens.IconLarge)
+                )
+            },
+            title = {
+                Text(
+                    text = "Pengungkapan Akses Lokasi",
+                    style = TypographyElderlyTitle,
+                    color = PrimaryDarkNavy
+                )
+            },
+            text = {
+                Text(
+                    text = "Panduan Haji 2027 mengumpulkan data lokasi GPS, termasuk saat aplikasi ditutup atau layar mati melalui layanan aktif di notifikasi, hanya untuk membagikan posisi Anda kepada anggota keluarga yang terhubung lewat kode QR. Anda dapat menghentikan berbagi lokasi atau mencabut izin keluarga kapan saja, serta menghapus seluruh data di menu Pengaturan.",
+                    style = TypographyElderlyBody,
+                    color = MutedTextSlate
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLocationDisclosure = false
+                        permissionLauncher.launch(locationPermissions)
+                    },
+                    modifier = Modifier.height(HajjDimens.MinTouchTargetSize),
+                    colors = ButtonDefaults.buttonColors(containerColor = AccentHajjGreen),
+                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                ) {
+                    Text("Setuju & Lanjutkan", style = TypographyButton, color = SurfaceWhite)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showLocationDisclosure = false },
+                    modifier = Modifier.height(HajjDimens.MinTouchTargetSize),
+                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                ) {
+                    Text("Nanti Saja", style = TypographyButton, color = PrimaryDarkNavy)
+                }
+            }
+        )
     }
 }
 
@@ -127,6 +336,7 @@ fun TrackingMainScreen(
 private fun TrackingHubContent(
     isServiceRunning: Boolean,
     activeTrackerCount: Int,
+    trackedPersons: List<TrackedPersonItem>,
     feedbackMessage: String?,
     onDismissFeedback: () -> Unit,
     onStartTracking: () -> Unit,
@@ -134,6 +344,7 @@ private fun TrackingHubContent(
     onNavigateToShare: () -> Unit,
     onNavigateToScan: () -> Unit,
     onNavigateToConsent: () -> Unit,
+    onNavigateToTracked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -150,7 +361,7 @@ private fun TrackingHubContent(
         ) {
             // Header Bar
             Text(
-                text = "PELACAKAN KELUARGA",
+                text = "Pelacakan Keluarga",
                 style = TypographyElderlyTitle.copy(fontSize = 24.sp),
                 color = PrimaryDarkNavy
             )
@@ -246,7 +457,7 @@ private fun TrackingHubContent(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = if (isServiceRunning) "AKTIF" else "MATI",
+                                text = if (isServiceRunning) "Aktif" else "Mati",
                                 style = TypographyElderlyBody.copy(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
@@ -281,7 +492,7 @@ private fun TrackingHubContent(
                         shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                     ) {
                         Text(
-                            text = if (isServiceRunning) "HENTIKAN LAYANAN LOKASI" else "AKTIFKAN LAYANAN LOKASI",
+                            text = if (isServiceRunning) "Hentikan Layanan Lokasi" else "Aktifkan Layanan Lokasi",
                             style = TypographyButton
                         )
                     }
@@ -292,7 +503,7 @@ private fun TrackingHubContent(
 
             // Menu Navigasi Fitur Utama
             Text(
-                text = "PILIHAN FITUR:",
+                text = "Pilihan Fitur:",
                 style = TypographyElderlyBody.copy(fontWeight = FontWeight.Bold),
                 color = PrimaryDarkNavy
             )
@@ -300,6 +511,14 @@ private fun TrackingHubContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Column(verticalArrangement = Arrangement.spacedBy(HajjDimens.SpaceMedium)) {
+                TrackingHubMenuCard(
+                    title = "Keluarga yang Saya Lacak",
+                    subtitle = "Pantau lokasi keluarga di Tanah Suci, nama tempat, dan navigasi jalan kaki Google Maps.",
+                    icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+                    badgeText = "${trackedPersons.size} Dipantau",
+                    onClick = onNavigateToTracked
+                )
+
                 TrackingHubMenuCard(
                     title = "Bagikan Lokasi Saya",
                     subtitle = "Tampilkan kode QR 5 menit untuk dipindai oleh keluarga (SCR-05).",
@@ -376,8 +595,11 @@ private fun TrackingHubMenuCard(
                     Text(
                         text = title,
                         style = TypographyElderlyTitle.copy(fontSize = 18.sp),
-                        color = PrimaryDarkNavy
+                        color = PrimaryDarkNavy,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
+
+                    Spacer(modifier = Modifier.width(8.dp))
 
                     Box(
                         modifier = Modifier
@@ -388,7 +610,9 @@ private fun TrackingHubMenuCard(
                         Text(
                             text = badgeText,
                             style = TypographyElderlyBody.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                            color = PrimaryDarkNavy
+                            color = PrimaryDarkNavy,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }

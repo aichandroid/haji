@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -67,6 +68,7 @@ fun ConsentManagerScreen(
     onStopAllTracking: () -> Unit,
     onStartTracking: () -> Unit,
     onBack: () -> Unit,
+    onRefresh: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -103,10 +105,22 @@ fun ConsentManagerScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "SIAPA YANG MELACAK SAYA",
+                    text = "Siapa yang Melacak Saya",
                     style = TypographyElderlyTitle,
-                    color = PrimaryDarkNavy
+                    color = PrimaryDarkNavy,
+                    modifier = Modifier.weight(1f)
                 )
+
+                IconButton(
+                    onClick = onRefresh,
+                    modifier = Modifier.size(HajjDimens.MinTouchTargetSize)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Muat Ulang Status",
+                        tint = PrimaryDarkNavy
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
@@ -142,7 +156,7 @@ fun ConsentManagerScreen(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = if (isServiceRunning) "[ AKTIF - BERJALAN ]" else "[ TIDAK AKTIF ]",
+                                text = if (isServiceRunning) "Aktif" else "Tidak Aktif",
                                 style = TypographyElderlyBody.copy(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
@@ -176,7 +190,7 @@ fun ConsentManagerScreen(
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("AKTIFKAN KEMBALI LAYANAN", style = TypographyButton.copy(fontSize = 16.sp))
+                            Text("Aktifkan Kembali Layanan", style = TypographyButton.copy(fontSize = 16.sp))
                         }
                     }
                 }
@@ -186,7 +200,7 @@ fun ConsentManagerScreen(
 
             // Daftar Anggota Keluarga Terdaftar
             Text(
-                text = "DAFTAR ANGGOTA KELUARGA TERDAFTAR:",
+                text = "Daftar Anggota Keluarga Terdaftar:",
                 style = TypographyElderlyBody.copy(fontWeight = FontWeight.Bold),
                 color = PrimaryDarkNavy,
                 modifier = Modifier.fillMaxWidth()
@@ -281,7 +295,7 @@ fun ConsentManagerScreen(
                                             strokeWidth = 2.dp
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text(text = "MENCABUT IZIN...", style = TypographyButton)
+                                        Text(text = "Mencabut izin…", style = TypographyButton)
                                     } else {
                                         Icon(
                                             imageVector = Icons.Default.Block,
@@ -291,7 +305,7 @@ fun ConsentManagerScreen(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "CABUT IZIN",
+                                            text = "Cabut Izin",
                                             style = TypographyButton,
                                             color = StatusRedError
                                         )
@@ -321,7 +335,7 @@ fun ConsentManagerScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "STOP SEMUA PELACAKAN",
+                    text = "Hentikan Semua Pelacakan",
                     style = TypographyButton
                 )
             }

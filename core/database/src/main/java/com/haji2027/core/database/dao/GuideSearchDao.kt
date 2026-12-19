@@ -16,10 +16,10 @@ interface GuideSearchDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<GuideSearchEntity>)
 
-    @Query("SELECT * FROM guide_search_fts WHERE guide_search_fts MATCH :query")
+    @Query("SELECT rowid, * FROM guide_search_fts WHERE guide_search_fts MATCH :query")
     fun search(query: String): Flow<List<GuideSearchEntity>>
 
-    @Query("SELECT * FROM guide_search_fts WHERE guide_search_fts MATCH :query")
+    @Query("SELECT rowid, * FROM guide_search_fts WHERE guide_search_fts MATCH :query")
     suspend fun searchDirect(query: String): List<GuideSearchEntity>
 
     @Query("SELECT COUNT(*) FROM guide_search_fts")

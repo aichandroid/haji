@@ -1,0 +1,40 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,44,&H00FFFFFF,&H000000FF,&H382A1B0F,&H00000000,-1,0,0,0,100,100,0,0,3,12,0,2,64,64,225,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:03.76,Default,,0,0,0,,Buka Semua Tahapan,\Nlalu pilih Pelaksanaan
+Dialogue: 0,0:00:03.80,0:00:06.11,Default,,0,0,0,,Umrah Tamattu' di Masjidil Haram.
+Dialogue: 0,0:00:06.36,0:00:10.13,Default,,0,0,0,,Gulir sedikit ke bawah untuk\Nmembuka Penghitung Putaran Tawaf
+Dialogue: 0,0:00:10.17,0:00:13.25,Default,,0,0,0,,yang memandu Anda dari\Ngaris lurus Hajar Aswad
+Dialogue: 0,0:00:13.54,0:00:15.30,Default,,0,0,0,,dengan Ka'bah di sebelah kiri.
+Dialogue: 0,0:00:23.50,0:00:27.43,Default,,0,0,0,,Tekan tombol Tambah Putaran setiap\Nkali menyelesaikan satu keliling
+Dialogue: 0,0:00:27.60,0:00:31.79,Default,,0,0,0,,hingga mencapai 7 putaran\Ndan muncul tanda Selesai.
+Dialogue: 0,0:00:31.92,0:00:35.83,Default,,0,0,0,,Jika salah tekan, tombol Kurangi\Nmenurunkan hitungan satu tingkat.
+Dialogue: 0,0:00:36.34,0:00:38.70,Default,,0,0,0,,Tombol Reset dilengkapi\Ndialog konfirmasi
+Dialogue: 0,0:00:38.74,0:00:41.65,Default,,0,0,0,,agar hitungan tidak\Nterhapus tanpa sengaja.
+Dialogue: 0,0:00:42.22,0:00:46.81,Default,,0,0,0,,Pilih Batal untuk menjaga data, lalu\Nselesaikan kembali putaran ketujuh.
+Dialogue: 0,0:01:01.00,0:01:05.35,Default,,0,0,0,,Di bawah penghitung, gulir layar untuk\Nmembaca panduan lengkap adab Tawaf,
+Dialogue: 0,0:01:05.54,0:01:08.21,Default,,0,0,0,,doa antara Rukun Yamani\Ndan Hajar Aswad,
+Dialogue: 0,0:01:08.40,0:01:11.39,Default,,0,0,0,,salat sunah dua rakaat di\Nbelakang Maqam Ibrahim,
+Dialogue: 0,0:01:11.74,0:01:15.81,Default,,0,0,0,,serta doa minum air Zamzam sebelum\Nmelanjutkan ke rukun Sa'i.
+Dialogue: 0,0:01:32.00,0:01:34.59,Default,,0,0,0,,Pada bagian Sa'i antara\NSafa dan Marwah,
+Dialogue: 0,0:01:34.68,0:01:38.95,Default,,0,0,0,,tersedia Penghitung Lintasan\NSa'i berisi 7 tahap perjalanan.
+Dialogue: 0,0:01:39.02,0:01:41.03,Default,,0,0,0,,Setiap kali menekan Tambah Lintasan,
+Dialogue: 0,0:01:41.44,0:01:45.24,Default,,0,0,0,,aplikasi menampilkan bukit tujuan\Nsaat ini secara bergantian
+Dialogue: 0,0:01:45.28,0:01:46.64,Default,,0,0,0,,dari Shafa ke Marwah,
+Dialogue: 0,0:01:46.68,0:01:51.08,Default,,0,0,0,,hingga lintasan ketujuh selesai\Ndan Anda diarahkan bertahalul.
+Dialogue: 0,0:02:18.00,0:02:21.94,Default,,0,0,0,,Untuk ibadah puncak pada 10\NZulhijah, buka tahapan Hari Nahar
+Dialogue: 0,0:02:21.98,0:02:25.85,Default,,0,0,0,,lalu gulir melewati panduan\Nmelontar Jumrah Aqabah, Hadyu,
+Dialogue: 0,0:02:26.14,0:02:29.77,Default,,0,0,0,,dan tahalul awal menuju\NTawaf Ifadah dan Sa'i Haji.
+Dialogue: 0,0:02:30.10,0:02:32.34,Default,,0,0,0,,Di bagian ini tersedia\Npenghitung ganda bertab
+Dialogue: 0,0:02:32.38,0:02:35.78,Default,,0,0,0,,sehingga Anda cukup berpindah\Nantara tab Putaran Tawaf
+Dialogue: 0,0:02:35.82,0:02:38.64,Default,,0,0,0,,dan Lintasan Sa'i\Ndalam satu halaman.

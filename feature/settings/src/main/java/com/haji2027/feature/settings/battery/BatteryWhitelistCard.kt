@@ -107,7 +107,7 @@ fun BatteryWhitelistCard(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "KETAHANAN BATERAI & LACAK",
+                        text = "Ketahanan Baterai & Pelacakan",
                         style = TypographyElderlyTitle.copy(fontSize = 18.sp),
                         color = PrimaryDarkNavy
                     )
@@ -144,9 +144,9 @@ fun BatteryWhitelistCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (isOptimizedIgnored) {
-                            "Status: AKTIF (Aplikasi bebas pembatasan latar belakang)"
+                            "Status: Aktif (bebas pembatasan latar belakang)"
                         } else {
-                            "Status: PERLU DIATUR (Beresiko dimatikan otomatis oleh sistem)"
+                            "Status: Perlu Diatur (berisiko dimatikan sistem)"
                         },
                         style = TypographyElderlyBody.copy(
                             fontSize = 14.sp,
@@ -189,28 +189,55 @@ fun BatteryWhitelistCard(
             Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
 
             // Tombol Aksi Raksasa Lansia (>= 56dp)
-            Button(
-                onClick = {
-                    OemBatteryWhitelistHelper.openBatteryOptimization(context, vendor)
-                    // Refresh status setelah kembali
-                    isOptimizedIgnored = OemBatteryWhitelistHelper.isIgnoringBatteryOptimizations(context)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(HajjDimens.MinTouchTargetSize),
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryTrustBlue),
-                shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(HajjDimens.TouchTargetGap),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = Icons.Default.OpenInNew,
-                    contentDescription = null,
-                    modifier = Modifier.size(HajjDimens.IconSmall)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "BUKA PENGATURAN BATERAI PONSEL",
-                    style = TypographyButton
-                )
+                Button(
+                    onClick = {
+                        OemBatteryWhitelistHelper.openBatteryOptimization(context, vendor)
+                        // Refresh status setelah kembali
+                        isOptimizedIgnored = OemBatteryWhitelistHelper.isIgnoringBatteryOptimizations(context)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(HajjDimens.MinTouchTargetSize),
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryTrustBlue),
+                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(HajjDimens.IconSmall)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Aktifkan Auto Start",
+                        style = TypographyButton
+                    )
+                }
+
+                Button(
+                    onClick = {
+                        OemBatteryWhitelistHelper.openBatterySaverSettings(context)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(HajjDimens.MinTouchTargetSize),
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryTrustBlue),
+                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(HajjDimens.IconSmall)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Pengaturan Penghemat Baterai",
+                        style = TypographyButton
+                    )
+                }
             }
         }
     }

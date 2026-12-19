@@ -16,9 +16,14 @@ import com.haji2027.feature.tracking.service.LocationTrackingService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -30,8 +35,9 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SyncManagerTest {
 
-    private val testDispatcher = StandardTestDispatcher()
-    private val testScope = TestScope(testDispatcher)
+    private lateinit var testDispatcher: TestDispatcher
+    private lateinit var testScope: TestScope
+    private lateinit var syncScope: CoroutineScope
 
     private lateinit var fakeQueueRepository: FakeLocationQueueRepository
     private lateinit var fakeApiClient: FakeTrackingApiClient
@@ -40,6 +46,10 @@ class SyncManagerTest {
 
     @Before
     fun setup() {
+        testDispatcher = StandardTestDispatcher()
+        testScope = TestScope(testDispatcher)
+        syncScope = CoroutineScope(SupervisorJob() + testDispatcher)
+
         fakeQueueRepository = FakeLocationQueueRepository()
         fakeApiClient = FakeTrackingApiClient()
         fakeNetworkProvider = FakeNetworkConnectivityProvider(initialOnline = false)
@@ -48,8 +58,14 @@ class SyncManagerTest {
             queueRepository = fakeQueueRepository,
             apiClient = fakeApiClient,
             networkProvider = fakeNetworkProvider,
-            scope = testScope
+            scope = syncScope
         )
+    }
+
+    @After
+    fun tearDown() {
+        syncManager.stopListeningToTrackingService()
+        syncScope.cancel()
     }
 
     @Test
@@ -64,6 +80,8 @@ class SyncManagerTest {
         assertTrue(state is SyncState.Offline)
         assertEquals(1, (state as SyncState.Offline).queuedCount)
         assertEquals(0, fakeApiClient.sentLocations.size)
+
+        syncManager.stopListeningToTrackingService()
     }
 
     @Test
@@ -83,6 +101,8 @@ class SyncManagerTest {
         val state = syncManager.syncState.value
         assertTrue(state is SyncState.Success)
         assertEquals(1, (state as SyncState.Success).syncedCount)
+
+        syncManager.stopListeningToTrackingService()
     }
 
     @Test
@@ -111,6 +131,8 @@ class SyncManagerTest {
 
         // Seluruh antrean lama di SQLite harus kosong
         assertEquals(0, fakeQueueRepository.getPendingCount())
+
+        syncManager.stopListeningToTrackingService()
     }
 
     @Test
@@ -131,6 +153,8 @@ class SyncManagerTest {
         assertEquals(0, fakeQueueRepository.getPendingCount())
         assertEquals(1, fakeApiClient.sentLocations.size)
         assertEquals(2000L, fakeApiClient.sentLocations.first().timestampEpochMs)
+
+        syncManager.stopListeningToTrackingService()
     }
 
     @Test

@@ -6,6 +6,8 @@ import {
   ClaimTokenResponse,
   GenerateTokenRequest,
   GenerateTokenResponse,
+  GetTrackedLocationRequest,
+  GetTrackedLocationResponse,
   LocationPointDto,
   PairingTokenDoc,
   PurgeUserDataResponse,
@@ -105,12 +107,67 @@ export class TokenService {
       now
     );
 
-    return {
+    const targetLocation = await this.db.getLocation(targetUid);
+
+    const response: ClaimTokenResponse = {
       status: "SUCCESS",
       relation_id: relationId,
       target_user_id: targetUid,
       paired_at_epoch_ms: now,
       message: "Penyambungan keluarga berhasil. Lokasi mulai dipantau."
+    };
+
+    if (targetLocation) {
+      response.last_location = {
+        latitude: targetLocation.latitude,
+        longitude: targetLocation.longitude,
+        accuracy_meters: targetLocation.accuracy,
+        updated_at_epoch_ms: targetLocation.updated_at_epoch_ms
+      };
+    }
+
+    return response;
+  }
+
+  /**
+   * Mengambil koordinat telemetri terkini dari target yang dilacak jika relasi aktif.
+   */
+  async getTrackedLocation(
+    callerUid: string,
+    request: { target_user_id?: string }
+  ): Promise<GetTrackedLocationResponse> {
+    if (!callerUid || callerUid.trim().length === 0) {
+      throw new ApiError("AUTH_REQUIRED", "Autentikasi Firebase diperlukan.", 401);
+    }
+
+    const targetUserId = request?.target_user_id?.trim();
+    if (!targetUserId) {
+      throw new ApiError("INVALID_ARGUMENT", "Target User ID tidak boleh kosong.", 400);
+    }
+
+    if (callerUid !== targetUserId) {
+      const relation = await this.db.getTrackingRelation(targetUserId, callerUid);
+      if (!relation || relation.status !== "ACTIVE") {
+        throw new ApiError(
+          "TRACKING_ACCESS_REVOKED",
+          "Akses pelacakan tidak diizinkan atau telah dicabut oleh pihak target.",
+          403
+        );
+      }
+    }
+
+    const location = await this.db.getLocation(targetUserId);
+    if (!location) {
+      throw new ApiError("INVALID_ARGUMENT", "Lokasi target belum tersedia di sistem.", 404);
+    }
+
+    return {
+      status: "SUCCESS",
+      target_user_id: targetUserId,
+      latitude: location.latitude,
+      longitude: location.longitude,
+      accuracy_meters: location.accuracy,
+      updated_at_epoch_ms: location.updated_at_epoch_ms
     };
   }
 

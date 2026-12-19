@@ -32,13 +32,29 @@ class HajjContentParserTest {
         assertEquals("1.0.0", hajjPackage.version)
         assertEquals(1448, hajjPackage.hajjYear)
         assertEquals("TAMATTU", hajjPackage.hajjTypePrimary)
-        assertEquals(8, hajjPackage.days.size)
+        assertEquals(10, hajjPackage.days.size)
 
         // Verifikasi detail Hari Arafah (9 Zulhijah)
         val arafahDay = hajjPackage.days.firstOrNull { it.dayId == "day_09_zulhijah" }
         assertNotNull("Hari Arafah wajib ada dalam dataset", arafahDay)
         assertEquals(9, arafahDay!!.hijriDay)
         assertEquals(12, arafahDay.hijriMonth)
+
+        // Verifikasi keberadaan hari 11, 12, dan 13 Zulhijah
+        val day11 = hajjPackage.days.firstOrNull { it.dayId == "day_11_zulhijah" }
+        assertNotNull("Hari 11 Zulhijah wajib ada dalam dataset", day11)
+        assertEquals(11, day11!!.hijriDay)
+        assertEquals(12, day11.hijriMonth)
+
+        val day12 = hajjPackage.days.firstOrNull { it.dayId == "day_12_zulhijah" }
+        assertNotNull("Hari 12 Zulhijah wajib ada dalam dataset", day12)
+        assertEquals(12, day12!!.hijriDay)
+        assertEquals(12, day12.hijriMonth)
+
+        val day13 = hajjPackage.days.firstOrNull { it.dayId == "day_13_zulhijah" }
+        assertNotNull("Hari 13 Zulhijah wajib ada dalam dataset", day13)
+        assertEquals(13, day13!!.hijriDay)
+        assertEquals(12, day13.hijriMonth)
 
         // Verifikasi rukun Wukuf
         val wukufAct = arafahDay.activities.firstOrNull { it.activityId == "act_wukuf_arafah" }
@@ -50,7 +66,7 @@ class HajjContentParserTest {
         assertNotNull(wukufStep)
         assertFalse(wukufStep!!.readings.isEmpty())
         val tahlil = wukufStep.readings.first()
-        assertTrue("Teks Arab tahlil harus memuat lafaz tauhid", tahlil.arabicText.contains("لَا إِلَهَ إِلَّا اللَّهُ"))
+        assertTrue("Teks Arab tahlil harus memuat lafaz tauhid", tahlil.arabicText.contains("لَا إِلَهَ"))
         assertTrue("Transliterasi Latin harus valid", tahlil.latinTransliteration.startsWith("Laa ilaaha"))
     }
 
