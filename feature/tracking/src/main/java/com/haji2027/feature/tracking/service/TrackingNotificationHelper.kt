@@ -53,8 +53,8 @@ class TrackingNotificationHelper(private val context: Context) {
         lastUpdatedText: String? = null
     ): Notification {
         val statusText = when (movementMode) {
-            MovementMode.MOVING -> "Status: Bergerak (Pembaruan tiap 30 dtk)"
-            MovementMode.STATIONARY -> "Status: Istirahat / Tenda (Pembaruan tiap 5 mnt)"
+            MovementMode.MOVING -> "Status: Bergerak (unggah lokasi tiap 5 mnt)"
+            MovementMode.STATIONARY -> "Status: Istirahat / Tenda (unggah lokasi tiap 5 mnt)"
         }
 
         val contentText = if (lastUpdatedText != null) {

@@ -222,6 +222,46 @@ describe("Token Exchange Protocol (FR-TRACK-001 & FR-TRACK-002)", () => {
     assert.strictEqual(loc.accuracy, 4.0);
   });
 
+  it("syncLocations aggregates Firestore writes to once per 5 minutes per pilgrim", async () => {
+    const db = new FakeFirestoreDatabase();
+    const service = new TokenService(db);
+
+    await service.syncLocations("usr_ayah_123", [
+      {
+        user_id: "usr_ayah_123",
+        latitude: 21.4225,
+        longitude: 39.8262,
+        accuracy_meters: 5.0,
+        timestamp_epoch_ms: 1_000_000
+      }
+    ]);
+    assert.strictEqual(db.locations.get("usr_ayah_123")?.latitude, 21.4225);
+
+    // 2 menit kemudian: masih dalam jendela agregasi -> write dilewati
+    await service.syncLocations("usr_ayah_123", [
+      {
+        user_id: "usr_ayah_123",
+        latitude: 21.4300,
+        longitude: 39.8300,
+        accuracy_meters: 4.0,
+        timestamp_epoch_ms: 1_120_000
+      }
+    ]);
+    assert.strictEqual(db.locations.get("usr_ayah_123")?.latitude, 21.4225);
+
+    // 5 menit setelah write terakhir -> write diizinkan
+    await service.syncLocations("usr_ayah_123", [
+      {
+        user_id: "usr_ayah_123",
+        latitude: 21.4300,
+        longitude: 39.8300,
+        accuracy_meters: 4.0,
+        timestamp_epoch_ms: 1_300_000
+      }
+    ]);
+    assert.strictEqual(db.locations.get("usr_ayah_123")?.latitude, 21.4300);
+  });
+
   it("claimPairingToken returns last_location if target already has location in Firestore", async () => {
     const db = new FakeFirestoreDatabase();
     const service = new TokenService(db);
@@ -329,6 +369,118 @@ describe("Token Exchange Protocol (FR-TRACK-001 & FR-TRACK-002)", () => {
         assert.ok(err instanceof ApiError);
         assert.strictEqual(err.code, "INVALID_ARGUMENT");
         assert.strictEqual(err.httpStatus, 404);
+        return true;
+      }
+    );
+  });
+
+  it("getFamilyPositions returns positions for multiple active relations in one call", async () => {
+    const db = new FakeFirestoreDatabase();
+    const service = new TokenService(db);
+    const now = 1779600000000;
+
+    for (const [targetUid, lat, lng] of [
+      ["usr_ayah_123", 21.4225, 39.8262],
+      ["usr_ibu_456", 21.425, 39.83]
+    ] as const) {
+      db.relations.set(`rel_${targetUid}_usr_fatimah_789`, {
+        target_uid: targetUid,
+        tracker_uid: "usr_fatimah_789",
+        tracker_label: "Fatimah",
+        status: "ACTIVE",
+        paired_at_epoch_ms: now,
+        expires_at_epoch_ms: now + 1000000
+      });
+      db.locations.set(targetUid, {
+        user_id: targetUid,
+        latitude: lat,
+        longitude: lng,
+        accuracy: 4.0,
+        updated_at_epoch_ms: now
+      });
+    }
+
+    const result = await service.getFamilyPositions("usr_fatimah_789", {
+      target_user_ids: ["usr_ayah_123", "usr_ibu_456"]
+    });
+
+    assert.strictEqual(result.status, "SUCCESS");
+    assert.strictEqual(result.positions.length, 2);
+    const ayah = result.positions.find((p) => p.target_user_id === "usr_ayah_123");
+    const ibu = result.positions.find((p) => p.target_user_id === "usr_ibu_456");
+    assert.ok(ayah);
+    assert.strictEqual(ayah?.latitude, 21.4225);
+    assert.strictEqual(ayah?.longitude, 39.8262);
+    assert.ok(ibu);
+    assert.strictEqual(ibu?.latitude, 21.425);
+    assert.strictEqual(ibu?.longitude, 39.83);
+  });
+
+  it("getFamilyPositions skips targets without active consent or location", async () => {
+    const db = new FakeFirestoreDatabase();
+    const service = new TokenService(db);
+    const now = 1779600000000;
+
+    db.relations.set("rel_usr_ayah_123_usr_fatimah_456", {
+      target_uid: "usr_ayah_123",
+      tracker_uid: "usr_fatimah_456",
+      tracker_label: "Fatimah",
+      status: "ACTIVE",
+      paired_at_epoch_ms: now,
+      expires_at_epoch_ms: now + 1000000
+    });
+    db.locations.set("usr_ayah_123", {
+      user_id: "usr_ayah_123",
+      latitude: 21.4225,
+      longitude: 39.8262,
+      accuracy: 5.0,
+      updated_at_epoch_ms: now
+    });
+    // Relasi dicabut
+    db.relations.set("rel_usr_ibu_456_usr_fatimah_456", {
+      target_uid: "usr_ibu_456",
+      tracker_uid: "usr_fatimah_456",
+      tracker_label: "Fatimah",
+      status: "REVOKED",
+      paired_at_epoch_ms: now,
+      expires_at_epoch_ms: now + 1000000
+    });
+    db.locations.set("usr_ibu_456", {
+      user_id: "usr_ibu_456",
+      latitude: 21.425,
+      longitude: 39.83,
+      accuracy: 5.0,
+      updated_at_epoch_ms: now
+    });
+    // Target tanpa relasi
+    db.locations.set("usr_asing_999", {
+      user_id: "usr_asing_999",
+      latitude: 21.4,
+      longitude: 39.8,
+      accuracy: 5.0,
+      updated_at_epoch_ms: now
+    });
+
+    const result = await service.getFamilyPositions("usr_fatimah_456", {
+      target_user_ids: ["usr_ayah_123", "usr_ibu_456", "usr_asing_999"]
+    });
+
+    assert.strictEqual(result.positions.length, 1);
+    assert.strictEqual(result.positions[0].target_user_id, "usr_ayah_123");
+  });
+
+  it("getFamilyPositions rejects empty or invalid target list", async () => {
+    const db = new FakeFirestoreDatabase();
+    const service = new TokenService(db);
+
+    await assert.rejects(
+      async () => {
+        await service.getFamilyPositions("usr_fatimah_456", { target_user_ids: [] });
+      },
+      (err: unknown) => {
+        assert.ok(err instanceof ApiError);
+        assert.strictEqual(err.code, "INVALID_ARGUMENT");
+        assert.strictEqual(err.httpStatus, 400);
         return true;
       }
     );

@@ -44,6 +44,8 @@ class SyncManagerTest {
     private lateinit var fakeNetworkProvider: FakeNetworkConnectivityProvider
     private lateinit var syncManager: DefaultSyncManager
 
+    private var fakeNow: Long = 1_000_000L
+
     @Before
     fun setup() {
         testDispatcher = StandardTestDispatcher()
@@ -58,7 +60,8 @@ class SyncManagerTest {
             queueRepository = fakeQueueRepository,
             apiClient = fakeApiClient,
             networkProvider = fakeNetworkProvider,
-            scope = syncScope
+            scope = syncScope,
+            nowProvider = { fakeNow }
         )
     }
 
@@ -153,6 +156,35 @@ class SyncManagerTest {
         assertEquals(0, fakeQueueRepository.getPendingCount())
         assertEquals(1, fakeApiClient.sentLocations.size)
         assertEquals(2000L, fakeApiClient.sentLocations.first().timestampEpochMs)
+
+        syncManager.stopListeningToTrackingService()
+    }
+
+    @Test
+    fun `uploads are aggregated to at most once per 5 minutes per pilgrim`() = testScope.runTest {
+        fakeNetworkProvider.setOnline(true)
+        testDispatcher.scheduler.runCurrent()
+
+        // Unggahan pertama langsung dikirim
+        syncManager.enqueueLocation(UserLocation("u1", 21.4200, 39.8200, 5f, fakeNow))
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(0, fakeQueueRepository.getPendingCount())
+        assertEquals(1, fakeApiClient.sentLocations.size)
+
+        // 2 menit kemudian: sampel baru masuk antrean, tetapi belum diunggah
+        fakeNow += 120_000L
+        syncManager.enqueueLocation(UserLocation("u1", 21.4210, 39.8210, 5f, fakeNow))
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(1, fakeQueueRepository.getPendingCount())
+        assertEquals(1, fakeApiClient.sentLocations.size)
+
+        // 3 menit kemudian (total 5 menit sejak unggahan terakhir): timer mengunggah sampel terbaru
+        fakeNow += 180_000L
+        testDispatcher.scheduler.advanceTimeBy(180_000L)
+        testDispatcher.scheduler.runCurrent()
+        assertEquals(0, fakeQueueRepository.getPendingCount())
+        assertEquals(2, fakeApiClient.sentLocations.size)
+        assertEquals(21.4210, fakeApiClient.sentLocations.last().latitude, 0.0001)
 
         syncManager.stopListeningToTrackingService()
     }

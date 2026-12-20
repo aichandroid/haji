@@ -69,8 +69,6 @@ import com.haji2027.core.designsystem.theme.TypographyElderlyBody
 import com.haji2027.core.designsystem.theme.TypographyElderlyTitle
 import com.haji2027.feature.tracking.ui.TrackedPersonItem
 import com.haji2027.feature.tracking.ui.util.GoogleMapsNavigationHelper
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -83,8 +81,9 @@ import java.util.Locale
 @Composable
 fun TrackedFamilyScreen(
     trackedPersons: List<TrackedPersonItem>,
-    onRefreshAddress: (targetUserId: String) -> Unit,
-    onRefreshAll: () -> Unit,
+    onLoadPositions: () -> Unit,
+    onRequestAllLocations: () -> Unit,
+    onRequestLocation: (targetUserId: String) -> Unit,
     onNavigateToScan: () -> Unit,
     onBack: () -> Unit,
     onDeletePerson: (targetUserId: String) -> Unit = {},
@@ -93,14 +92,10 @@ fun TrackedFamilyScreen(
 ) {
     val context = LocalContext.current
 
-    // Pembaruan dan on-demand location ping saat layar dibuka dan berkala tiap 15 detik selama layar pemantauan aktif
+    // Muat posisi saat layar dibuka (batch read, di-cache 5 menit). Tidak ada polling otomatis.
     LaunchedEffect(trackedPersons.isNotEmpty()) {
         if (trackedPersons.isNotEmpty()) {
-            onRefreshAll()
-            while (isActive) {
-                delay(15_000L)
-                onRefreshAll()
-            }
+            onLoadPositions()
         }
     }
 
@@ -142,12 +137,12 @@ fun TrackedFamilyScreen(
                 }
 
                 IconButton(
-                    onClick = onRefreshAll,
+                    onClick = onRequestAllLocations,
                     modifier = Modifier.size(HajjDimens.MinTouchTargetSize)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "Perbarui Seluruh Lokasi",
+                        imageVector = Icons.Default.GpsFixed,
+                        contentDescription = "Minta Lokasi Semua Anggota",
                         tint = PrimaryTrustBlue
                     )
                 }
@@ -232,7 +227,7 @@ fun TrackedFamilyScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Pembaruan otomatis tiap 15 dtk",
+                            text = "Tekan ikon lokasi untuk minta pembaruan",
                             style = TypographyElderlyBody.copy(
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -279,7 +274,7 @@ fun TrackedFamilyScreen(
                                     personName = "${person.name} (${person.relationship})"
                                 )
                             },
-                            onRefreshAddress = { onRefreshAddress(person.targetUserId) },
+                            onRequestLocation = { onRequestLocation(person.targetUserId) },
                             onDelete = { onDeletePerson(person.targetUserId) }
                         )
                     }
@@ -317,7 +312,7 @@ private fun TrackedPersonCard(
     onNavigateToCompass: (TrackedPersonItem) -> Unit = {},
     onWalkingNavigation: () -> Unit,
     onPinLocation: () -> Unit,
-    onRefreshAddress: () -> Unit,
+    onRequestLocation: () -> Unit,
     onDelete: () -> Unit
 ) {
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
@@ -416,9 +411,9 @@ private fun TrackedPersonCard(
                     }
                 }
 
-                // Tombol Refresh Reverse Geocoding Alamat
+                // Tombol Minta Lokasi Terbaru (satu-satunya jalur ping on-demand)
                 IconButton(
-                    onClick = onRefreshAddress,
+                    onClick = onRequestLocation,
                     enabled = !person.isGeocoding
                 ) {
                     if (person.isGeocoding) {
@@ -429,8 +424,8 @@ private fun TrackedPersonCard(
                         )
                     } else {
                         Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Segarkan Nama Tempat",
+                            imageVector = Icons.Default.GpsFixed,
+                            contentDescription = "Minta Lokasi Terbaru",
                             tint = MutedTextSlate
                         )
                     }

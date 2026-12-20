@@ -47,6 +47,9 @@ class DefaultTrackingApiClient(
         const val STABLE_FALLBACK_UID = "hajj_user_offline_default"
         private const val TAG = "DefaultTrackingApiClient"
 
+        // Batas target per panggilan batch posisi keluarga (selaras dengan backend)
+        private const val MAX_FAMILY_POSITIONS = 20
+
         // Cache telemetri lokal untuk mendukung ketahanan data target
         val localTelemetryCache = ConcurrentHashMap<String, UserLocation>()
         val offlineTokenToTargetUid = ConcurrentHashMap<String, String>()
@@ -652,6 +655,107 @@ class DefaultTrackingApiClient(
         return Result.failure(callResult.exceptionOrNull() ?: ApiException(ApiErrorCode.UNKNOWN, "Lokasi target belum tersedia"))
     }
 
+    override suspend fun getFamilyPositions(targetUserIds: List<String>): Result<Map<String, UserLocation>> {
+        val ids = targetUserIds
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .take(MAX_FAMILY_POSITIONS)
+        if (ids.isEmpty()) return Result.success(emptyMap())
+
+        val authResult = authManager.ensureAuthenticated()
+        if (authResult.isFailure) {
+            return Result.failure(
+                authResult.exceptionOrNull()
+                    ?: ApiException(ApiErrorCode.AUTH_REQUIRED, "Autentikasi gagal")
+            )
+        }
+
+        // 1. Satu panggilan Cloud Functions untuk seluruh anggota keluarga.
+        val callResult = try {
+            functionsCaller.call("getFamilyPositions", mapOf("target_user_ids" to ids))
+        } catch (e: Throwable) {
+            Result.failure(e)
+        }
+
+        if (callResult.isSuccess) {
+            try {
+                val data = callResult.getOrThrow()
+                checkErrorResponse(data)
+                val rawPositions = data["positions"] as? List<*>
+                if (rawPositions != null) {
+                    val positions = LinkedHashMap<String, UserLocation>()
+                    rawPositions.forEach { item ->
+                        val map = item as? Map<*, *> ?: return@forEach
+                        val uid = map["target_user_id"] as? String ?: return@forEach
+                        val lat = (map["latitude"] as? Number)?.toDouble() ?: return@forEach
+                        val lng = (map["longitude"] as? Number)?.toDouble() ?: return@forEach
+                        val loc = UserLocation(
+                            userId = uid,
+                            latitude = lat,
+                            longitude = lng,
+                            accuracyMeters = (map["accuracy_meters"] as? Number)?.toFloat() ?: 5.0f,
+                            updatedAtEpochMs = (map["updated_at_epoch_ms"] as? Number)?.toLong() ?: 0L
+                        )
+                        localTelemetryCache[uid] = loc
+                        positions[uid] = loc
+                    }
+                    logDebug(TAG, "Batch getFamilyPositions mengembalikan ${positions.size} posisi")
+                    return Result.success(positions)
+                }
+            } catch (e: Throwable) {
+                logWarning(TAG, "Cloud Functions getFamilyPositions mengembalikan respon tidak valid: ${e.message}", e)
+            }
+        } else {
+            logWarning(TAG, "Cloud Functions getFamilyPositions gagal: ${callResult.exceptionOrNull()?.message}")
+        }
+
+        // 2. Fallback: baca langsung Firestore satu kali per target (tanpa ping).
+        val fs = firestoreProvider()
+        if (fs != null) {
+            val positions = LinkedHashMap<String, UserLocation>()
+            ids.forEach { uid ->
+                try {
+                    val snapshot = fs.collection("locations").document(uid).get().await()
+                    if (snapshot.exists()) {
+                        val lat = snapshot.getDouble("latitude")
+                        val lng = snapshot.getDouble("longitude")
+                        if (lat != null && lng != null) {
+                            val loc = UserLocation(
+                                userId = uid,
+                                latitude = lat,
+                                longitude = lng,
+                                accuracyMeters = (snapshot.getDouble("accuracy_meters")
+                                    ?: snapshot.getDouble("accuracy"))?.toFloat() ?: 5.0f,
+                                updatedAtEpochMs = snapshot.getLong("updated_at_epoch_ms")
+                                    ?: snapshot.getLong("timestamp_epoch_ms") ?: 0L
+                            )
+                            localTelemetryCache[uid] = loc
+                            positions[uid] = loc
+                        }
+                    }
+                } catch (e: Exception) {
+                    logWarning(TAG, "Fallback getFamilyPositions($uid) gagal: ${e.message}", e)
+                }
+            }
+            if (positions.isNotEmpty()) {
+                return Result.success(positions)
+            }
+        }
+
+        // 3. Terakhir, gunakan cache lokal agar layar tetap menampilkan posisi terakhir saat offline.
+        val cached = LinkedHashMap<String, UserLocation>()
+        ids.forEach { uid -> findCachedLocation(uid)?.let { cached[uid] = it } }
+        if (cached.isNotEmpty()) {
+            return Result.success(cached)
+        }
+
+        return Result.failure(
+            callResult.exceptionOrNull()
+                ?: ApiException(ApiErrorCode.UNKNOWN, "Posisi keluarga belum tersedia")
+        )
+    }
+
     override suspend fun requestLocationPing(targetUserId: String): Result<Unit> {
         if (targetUserId.isBlank() || targetUserId == "anonymous_target" || targetUserId == "anonymous_user") {
             return Result.success(Unit)
@@ -682,54 +786,6 @@ class DefaultTrackingApiClient(
         }
 
         return Result.success(Unit)
-    }
-
-    override fun observeTrackedLocation(targetUserId: String): Flow<UserLocation> = callbackFlow {
-        val fs = firestoreProvider()
-        if (fs == null) {
-            logWarning(TAG, "observeTrackedLocation($targetUserId): Firestore provider bernilai null")
-            close()
-            return@callbackFlow
-        }
-        logDebug(TAG, "Mendaftarkan snapshot listener untuk locations/$targetUserId")
-        val listener = fs.collection("locations").document(targetUserId)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    logWarning(
-                        TAG,
-                        "Snapshot listener error lokasi $targetUserId (code: ${error.code}): ${error.message}",
-                        error
-                    )
-                    // Tidak menutup flow agar listener tetap aktif jika koneksi pulih
-                    return@addSnapshotListener
-                }
-                if (snapshot != null && snapshot.exists()) {
-                    val lat = snapshot.getDouble("latitude")
-                    val lng = snapshot.getDouble("longitude")
-                    val acc = (snapshot.getDouble("accuracy_meters") ?: snapshot.getDouble("accuracy"))?.toFloat() ?: 5.0f
-                    val time = snapshot.getLong("updated_at_epoch_ms") ?: snapshot.getLong("timestamp_epoch_ms") ?: 0L
-                    if (lat != null && lng != null) {
-                        val loc = UserLocation(
-                            userId = targetUserId,
-                            latitude = lat,
-                            longitude = lng,
-                            accuracyMeters = acc,
-                            updatedAtEpochMs = time
-                        )
-                        localTelemetryCache[targetUserId] = loc
-                        logDebug(TAG, "Snapshot lokasi baru diterima untuk $targetUserId: lat=$lat, lng=$lng, updated=$time")
-                        trySend(loc)
-                    } else {
-                        logWarning(TAG, "Snapshot locations/$targetUserId ada tetapi koordinat lat/lng null")
-                    }
-                } else if (snapshot != null && !snapshot.exists()) {
-                    logDebug(TAG, "Snapshot locations/$targetUserId belum ada di Firestore (exists = false)")
-                }
-            }
-        awaitClose {
-            logDebug(TAG, "Melepaskan snapshot listener untuk locations/$targetUserId")
-            listener.remove()
-        }
     }
 
     override suspend fun getActiveTrackers(targetUserId: String): Result<List<TrackingRelation>> {

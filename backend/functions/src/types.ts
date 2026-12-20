@@ -93,6 +93,23 @@ export interface GetTrackedLocationResponse {
   updated_at_epoch_ms: number;
 }
 
+export interface GetFamilyPositionsRequest {
+  target_user_ids: string[];
+}
+
+export interface FamilyPositionDto {
+  target_user_id: string;
+  latitude: number;
+  longitude: number;
+  accuracy_meters: number;
+  updated_at_epoch_ms: number;
+}
+
+export interface GetFamilyPositionsResponse {
+  status: "SUCCESS";
+  positions: FamilyPositionDto[];
+}
+
 export interface RevokeAccessRequest {
   tracker_user_id: string;
 }

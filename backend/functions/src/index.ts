@@ -98,6 +98,23 @@ export const getTrackedLocation = onCall(async (request) => {
 });
 
 /**
+ * Endpoint: POST /getFamilyPositions
+ * Mengambil posisi terkini seluruh anggota keluarga dalam satu panggilan batch.
+ * Klien meng-cache hasilnya 5 menit untuk menekan biaya read Firestore.
+ */
+export const getFamilyPositions = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Autentikasi Firebase diperlukan.");
+  }
+
+  try {
+    return await tokenService.getFamilyPositions(request.auth.uid, request.data);
+  } catch (err) {
+    mapErrorToHttpsError(err);
+  }
+});
+
+/**
  * Endpoint: POST /revokeTrackingAccess
  * Orang yang dilacak mencabut hak akses salah satu pelacak secara instan.
  */

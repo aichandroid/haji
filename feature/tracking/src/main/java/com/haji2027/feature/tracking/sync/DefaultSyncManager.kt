@@ -26,7 +26,9 @@ class DefaultSyncManager(
     private val queueRepository: LocationQueueRepository,
     private val apiClient: TrackingApiClient,
     private val networkProvider: NetworkConnectivityProvider,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val nowProvider: () -> Long = System::currentTimeMillis,
+    private val aggregationWindowMs: Long = TrackingSyncConfig.UPLOAD_AGGREGATION_WINDOW_MS
 ) : SyncManager {
 
     private val _syncState = MutableStateFlow<SyncState>(SyncState.Idle)
@@ -34,6 +36,10 @@ class DefaultSyncManager(
 
     private val syncMutex = Mutex()
     private var connectivityJob: kotlinx.coroutines.Job? = null
+    private var deferredUploadJob: kotlinx.coroutines.Job? = null
+
+    // Waktu unggah terakhir per UID jemaah (agregasi 1 write / 5 menit / jemaah)
+    private val lastUploadAtByUser = mutableMapOf<String, Long>()
 
     init {
         // Pantau pemulihan konektivitas internet secara otomatis
@@ -98,6 +104,18 @@ class DefaultSyncManager(
             latestLocation.userId
         }
 
+        // Agregasi 5 menit/jemaah: tahan unggahan jika jendela sejak unggahan terakhir belum lewat
+        val nowMs = nowProvider()
+        val lastUploadAt = lastUploadAtByUser[resolvedUid]
+        if (lastUploadAt != null) {
+            val elapsed = nowMs - lastUploadAt
+            if (elapsed in 0 until aggregationWindowMs) {
+                _syncState.value = SyncState.Idle
+                scheduleDeferredUpload(aggregationWindowMs - elapsed)
+                return@withLock Result.success(0)
+            }
+        }
+
         val pointDto = LocationPointDto(
             userId = resolvedUid,
             latitude = latestLocation.latitude,
@@ -113,6 +131,9 @@ class DefaultSyncManager(
             // Hapus hanya sampel yang berhasil diproses agar titik baru yang masuk tidak ikut terhapus
             val processedIds = pendingItems.map { it.queueId }
             queueRepository.removeItems(processedIds)
+            lastUploadAtByUser[resolvedUid] = nowProvider()
+            deferredUploadJob?.cancel()
+            deferredUploadJob = null
             _syncState.value = SyncState.Success(clearedCount)
             Result.success(clearedCount)
         } else {
@@ -123,6 +144,21 @@ class DefaultSyncManager(
                 queuedCount = pendingCount
             )
             Result.failure(exception ?: Exception("Kegagalan transmisi lokasi"))
+        }
+    }
+
+    /**
+     * Menjadwalkan unggahan tertunda tepat di akhir jendela agregasi 5 menit.
+     * Hanya satu timer yang aktif; dijalankan ulang jika masih ada antrean.
+     */
+    private fun scheduleDeferredUpload(delayMs: Long) {
+        if (deferredUploadJob?.isActive == true) return
+        deferredUploadJob = scope.launch {
+            if (delayMs > 0L) {
+                kotlinx.coroutines.delay(delayMs)
+            }
+            deferredUploadJob = null
+            syncPendingLocations()
         }
     }
 
@@ -138,6 +174,8 @@ class DefaultSyncManager(
     override fun stopListeningToTrackingService() {
         LocationTrackingService.locationListener = null
         LocationTrackingService.syncManagerProvider = null
+        deferredUploadJob?.cancel()
+        deferredUploadJob = null
         // connectivityJob dibiarkan aktif agar listener pemulihan jaringan tetap berfungsi
     }
 }

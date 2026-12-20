@@ -4,8 +4,11 @@ import {
   ApiError,
   ClaimTokenRequest,
   ClaimTokenResponse,
+  FamilyPositionDto,
   GenerateTokenRequest,
   GenerateTokenResponse,
+  GetFamilyPositionsRequest,
+  GetFamilyPositionsResponse,
   GetTrackedLocationRequest,
   GetTrackedLocationResponse,
   LocationPointDto,
@@ -14,6 +17,18 @@ import {
   RevokeAccessRequest,
   RevokeAccessResponse
 } from "./types.js";
+
+/**
+ * Jendela agregasi unggahan lokasi per jemaah (5 menit).
+ * Melindungi kuota write Firestore dari klien lama/liar yang mengirim lebih sering.
+ */
+export const LOCATION_UPLOAD_AGGREGATION_WINDOW_MS = 5 * 60 * 1000;
+
+/**
+ * Batas jumlah target per panggilan batch posisi keluarga.
+ * Menjaga biaya read dan mencegah penyalahgunaan endpoint.
+ */
+export const MAX_FAMILY_POSITIONS_PER_REQUEST = 20;
 
 export interface AuthAdmin {
   deleteUser(userId: string): Promise<void>;
@@ -172,6 +187,72 @@ export class TokenService {
   }
 
   /**
+   * Mengambil posisi terkini banyak anggota keluarga sekaligus dalam satu panggilan.
+   * Menggantikan snapshot listener per anggota di klien sehingga biaya read Firestore
+   * menjadi satu batch per pembukaan layar (di-cache 5 menit di klien), bukan
+   * pembacaan berulang setiap kali dokumen berubah.
+   */
+  async getFamilyPositions(
+    callerUid: string,
+    request: GetFamilyPositionsRequest
+  ): Promise<GetFamilyPositionsResponse> {
+    if (!callerUid || callerUid.trim().length === 0) {
+      throw new ApiError("AUTH_REQUIRED", "Autentikasi Firebase diperlukan.", 401);
+    }
+
+    const requestedIds = Array.isArray(request?.target_user_ids)
+      ? request.target_user_ids
+      : [];
+
+    const targetIds = Array.from(
+      new Set(
+        requestedIds
+          .filter((id): id is string => typeof id === "string")
+          .map((id) => id.trim())
+          .filter((id) => id.length > 0)
+      )
+    ).slice(0, MAX_FAMILY_POSITIONS_PER_REQUEST);
+
+    if (targetIds.length === 0) {
+      throw new ApiError(
+        "INVALID_ARGUMENT",
+        "Daftar target_user_ids tidak boleh kosong.",
+        400
+      );
+    }
+
+    // Otorisasi dan pembacaan berjalan paralel per target.
+    const positions = await Promise.all(
+      targetIds.map(async (targetUserId): Promise<FamilyPositionDto | null> => {
+        if (targetUserId !== callerUid) {
+          const relation = await this.db.getTrackingRelation(targetUserId, callerUid);
+          if (!relation || relation.status !== "ACTIVE") {
+            return null;
+          }
+        }
+
+        const location = await this.db.getLocation(targetUserId);
+        if (!location) {
+          return null;
+        }
+
+        return {
+          target_user_id: targetUserId,
+          latitude: location.latitude,
+          longitude: location.longitude,
+          accuracy_meters: location.accuracy,
+          updated_at_epoch_ms: location.updated_at_epoch_ms
+        };
+      })
+    );
+
+    return {
+      status: "SUCCESS",
+      positions: positions.filter((p): p is FamilyPositionDto => p !== null)
+    };
+  }
+
+  /**
    * Mencabut izin akses pelacakan secara instan oleh pihak target.
    */
   async revokeTrackingAccess(
@@ -256,13 +337,23 @@ export class TokenService {
       (a, b) => b.timestamp_epoch_ms - a.timestamp_epoch_ms
     );
     const latest = sorted[0];
+    const latestTimestampMs = latest.timestamp_epoch_ms || currentTimeProvider();
+
+    // Agregasi 5 menit/jemaah: lewati write jika masih dalam jendela sejak koordinat terakhir disimpan
+    const existing = await this.db.getLocation(callerUid);
+    if (
+      existing &&
+      latestTimestampMs - existing.updated_at_epoch_ms < LOCATION_UPLOAD_AGGREGATION_WINDOW_MS
+    ) {
+      return { status: "SUCCESS" };
+    }
 
     await this.db.updateLocation({
       user_id: callerUid,
       latitude: latest.latitude,
       longitude: latest.longitude,
       accuracy: latest.accuracy_meters,
-      updated_at_epoch_ms: latest.timestamp_epoch_ms || currentTimeProvider()
+      updated_at_epoch_ms: latestTimestampMs
     });
 
     return { status: "SUCCESS" };

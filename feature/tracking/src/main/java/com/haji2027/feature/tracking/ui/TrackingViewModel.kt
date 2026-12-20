@@ -41,8 +41,21 @@ class TrackingViewModel(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val tickerDelayMs: Long = 1000L,
     initialTrackers: List<TrackerConsentItem> = emptyList(),
-    initialPersons: List<TrackedPersonItem> = emptyList()
+    initialPersons: List<TrackedPersonItem> = emptyList(),
+    private val compassRefreshIntervalMs: Long = 15_000L,
+    private val familyPositionsCacheMs: Long = 5 * 60 * 1000L
 ) : ViewModel() {
+
+    companion object {
+        /** Cache posisi keluarga 5 menit agar membuka layar berulang tidak menambah read. */
+        const val FAMILY_POSITIONS_CACHE_MS = 5 * 60 * 1000L
+
+        /** Jeda singkat agar perangkat target sempat memproses ping sebelum posisi dibaca ulang. */
+        private const val PING_PROCESSING_DELAY_MS = 1_500L
+
+        /** Jarak minimal (meter) sebelum nama lokasi di-geocode ulang. */
+        private const val GEOCODE_MIN_MOVE_METERS = 25f
+    }
 
     private val _uiState = MutableStateFlow(
         TrackingUiState(
@@ -53,9 +66,9 @@ class TrackingViewModel(
     val uiState: StateFlow<TrackingUiState> = _uiState.asStateFlow()
 
     private var tickerJob: Job? = null
-    private var pollingJob: Job? = null
+    private var compassRefreshJob: Job? = null
     private var activeTrackersJob: Job? = null
-    private val trackingJobs = java.util.concurrent.ConcurrentHashMap<String, Job>()
+    private var lastFamilyPositionsFetchMs: Long = 0L
 
     init {
         // Muat data anggota keluarga yang tersimpan permanen
@@ -128,8 +141,8 @@ class TrackingViewModel(
                 generateNewQrToken()
             }
         } else if (tab == TrackingTab.TRACKED_FAMILY) {
-            pingAllTrackedPersons()
-            refreshAllTrackedAddresses()
+            // Tanpa polling/ping otomatis: cukup satu batch read yang di-cache 5 menit.
+            refreshTrackedLocations()
         } else if (tab == TrackingTab.CONSENT_LIST) {
             refreshActiveTrackers()
         }
@@ -326,7 +339,6 @@ class TrackingViewModel(
                     )
                 }
                 storage?.saveTrackedPersons(_uiState.value.trackedPersons)
-                observeTargetLocationRealtime(response.targetUserId)
                 refreshTrackedPersonAddress(response.targetUserId)
             }.onFailure { err ->
                 _uiState.update {
@@ -511,21 +523,105 @@ class TrackingViewModel(
      */
     fun setReverseGeocoder(geocoder: ReverseGeocoder) {
         this.reverseGeocoder = geocoder
+        // Terjemahkan koordinat yang sudah tersimpan tanpa read tambahan ke server.
+        viewModelScope.launch(ioDispatcher) {
+            _uiState.value.trackedPersons
+                .filter { it.latitude != 0.0 && it.longitude != 0.0 }
+                .forEach { person ->
+                    val resolvedName = geocoder.resolveLocationName(person.latitude, person.longitude)
+                    applyResolvedLocationName(person.targetUserId, resolvedName)
+                }
+        }
         refreshAllTrackedAddresses()
     }
 
+    private fun applyResolvedLocationName(targetUserId: String, resolvedName: String) {
+        _uiState.update { state ->
+            val updated = state.trackedPersons.map { p ->
+                if (p.targetUserId == targetUserId) {
+                    p.copy(locationName = resolvedName, isGeocoding = false)
+                } else p
+            }
+            val updatedActiveCompass = if (state.activeCompassTarget?.targetUserId == targetUserId) {
+                updated.find { it.targetUserId == targetUserId }
+            } else {
+                state.activeCompassTarget
+            }
+            state.copy(
+                trackedPersons = updated,
+                activeCompassTarget = updatedActiveCompass
+            )
+        }
+        storage?.saveTrackedPersons(_uiState.value.trackedPersons)
+    }
+
     /**
-     * Memperbarui nama lokasi hasil Reverse Geocoding untuk seluruh anggota keluarga yang dilacak.
+     * Memperbarui posisi seluruh anggota keluarga dengan satu panggilan batch.
+     * Hasil di-cache selama 5 menit; panggil dengan [force] = true untuk melewati cache.
      */
-    fun refreshAllTrackedAddresses() {
+    fun refreshAllTrackedAddresses(force: Boolean = true) {
+        refreshTrackedLocations(force)
+    }
+
+    /**
+     * Menyegarkan posisi seluruh anggota keluarga lewat satu panggilan batch.
+     * Tanpa [force], panggilan dalam jendela 5 menit dilewati (hemat read Firestore).
+     */
+    fun refreshTrackedLocations(force: Boolean = false) {
+        viewModelScope.launch(ioDispatcher) {
+            fetchFamilyPositions(force)
+        }
+    }
+
+    private suspend fun fetchFamilyPositions(force: Boolean) {
         val persons = _uiState.value.trackedPersons
-        persons.forEach { person ->
-            refreshTrackedPersonAddress(person.targetUserId)
+        if (persons.isEmpty()) return
+        if (!force && System.currentTimeMillis() - lastFamilyPositionsFetchMs < familyPositionsCacheMs) {
+            return
+        }
+        authManager.ensureAuthenticated()
+        val result = apiClient.getFamilyPositions(persons.map { it.targetUserId })
+        if (result.isFailure) {
+            val err = result.exceptionOrNull()
+            logWarning("getFamilyPositions gagal: ${err?.message}", err)
+            return
+        }
+        lastFamilyPositionsFetchMs = System.currentTimeMillis()
+        result.getOrThrow().values.forEach { location ->
+            updateTrackedPersonLocation(location)
+        }
+    }
+
+    /**
+     * Mengirim ping On-Demand untuk satu anggota keluarga lalu membaca posisi terbarunya.
+     * Satu-satunya jalur yang menulis dokumen `location_requests` (1 write per tombol).
+     */
+    fun requestTrackedPersonLocation(targetUserId: String) {
+        val exists = _uiState.value.trackedPersons.any { it.targetUserId == targetUserId }
+        if (!exists) return
+
+        _uiState.update { state ->
+            state.copy(
+                trackedPersons = state.trackedPersons.map {
+                    if (it.targetUserId == targetUserId) it.copy(isGeocoding = true) else it
+                }
+            )
+        }
+
+        viewModelScope.launch(ioDispatcher) {
+            try {
+                apiClient.requestLocationPing(targetUserId)
+            } catch (e: Throwable) {
+                logWarning("requestLocationPing($targetUserId) gagal: ${e.message}", e)
+            }
+            delay(PING_PROCESSING_DELAY_MS)
+            refreshTrackedPersonAddress(targetUserId)
         }
     }
 
     /**
      * Mengambil koordinat mutakhir dari server dan menjalankan reverse geocoding untuk anggota keluarga.
+     * Tidak mengirim ping; gunakan [requestTrackedPersonLocation] untuk meminta lokasi baru.
      */
     fun refreshTrackedPersonAddress(targetUserId: String) {
         val target = _uiState.value.trackedPersons.find { it.targetUserId == targetUserId } ?: return
@@ -538,15 +634,6 @@ class TrackingViewModel(
         }
 
         viewModelScope.launch(ioDispatcher) {
-            // Minta pembaruan lokasi On-Demand secara instan ke target di background coroutine
-            launch {
-                try {
-                    apiClient.requestLocationPing(targetUserId)
-                } catch (e: Throwable) {
-                    logWarning("requestLocationPing($targetUserId) gagal: ${e.message}", e)
-                }
-            }
-
             val locationResult = apiClient.getTrackedLocation(targetUserId)
             var currentLat = target.latitude
             var currentLng = target.longitude
@@ -723,22 +810,16 @@ class TrackingViewModel(
         }
     }
 
-    /**
-     * Memantau perubahan lokasi target secara real-time via Firestore snapshot listener.
-     */
-    fun observeTargetLocationRealtime(targetUserId: String) {
-        if (targetUserId.isBlank() || targetUserId == "anonymous_user") return
-        if (trackingJobs[targetUserId]?.isActive == true) return
-        val job = viewModelScope.launch(ioDispatcher) {
-            apiClient.observeTrackedLocation(targetUserId).collect { updatedLocation ->
-                updateTrackedPersonLocation(updatedLocation)
-            }
-        }
-        trackingJobs[targetUserId] = job
-    }
-
     private fun updateTrackedPersonLocation(updatedLocation: com.haji2027.core.model.UserLocation) {
         var targetUpdated = false
+        var shouldGeocode = false
+        val updatedAtMs = if (updatedLocation.updatedAtEpochMs > 0L) {
+            updatedLocation.updatedAtEpochMs
+        } else {
+            System.currentTimeMillis()
+        }
+        val hasGeocoder = reverseGeocoder != null
+
         _uiState.update { state ->
             val updatedList = state.trackedPersons.map { person ->
                 if (person.targetUserId == updatedLocation.userId) {
@@ -752,15 +833,27 @@ class TrackingViewModel(
                     } else {
                         person.distanceMeters
                     }
+                    val movedMeters = if (person.latitude != 0.0 && person.longitude != 0.0) {
+                        calculateDistanceMeters(
+                            person.latitude, person.longitude,
+                            updatedLocation.latitude, updatedLocation.longitude
+                        )
+                    } else {
+                        Float.MAX_VALUE
+                    }
+                    val needsName = person.locationName.isNullOrBlank() ||
+                        person.locationName == "Menunggu sinyal GPS..." ||
+                        person.locationName == "Memperbarui lokasi..."
+                    // Hemat panggilan reverse geocoder: hanya ulangi jika bergeser cukup jauh.
+                    shouldGeocode = needsName || (hasGeocoder && movedMeters >= GEOCODE_MIN_MOVE_METERS)
                     person.copy(
                         latitude = updatedLocation.latitude,
                         longitude = updatedLocation.longitude,
                         accuracyMeters = updatedLocation.accuracyMeters,
-                        lastUpdatedEpochMs = updatedLocation.updatedAtEpochMs,
+                        lastUpdatedEpochMs = updatedAtMs,
                         distanceMeters = newDistance,
-                        locationName = if (person.locationName == "Menunggu sinyal GPS..." || person.locationName == "Memperbarui lokasi...") {
-                            "Lokasi terdeteksi"
-                        } else person.locationName
+                        locationName = if (needsName) "Lokasi terdeteksi" else person.locationName,
+                        isGeocoding = if (shouldGeocode) true else person.isGeocoding
                     )
                 } else {
                     person
@@ -779,6 +872,7 @@ class TrackingViewModel(
 
         if (targetUpdated) {
             storage?.saveTrackedPersons(_uiState.value.trackedPersons)
+            if (!shouldGeocode) return
             viewModelScope.launch(ioDispatcher) {
                 val geocoder = reverseGeocoder
                 val resolvedName = if (geocoder != null) {
@@ -786,32 +880,18 @@ class TrackingViewModel(
                 } else {
                     "Koordinat: ${String.format(Locale.US, "%.5f, %.5f", updatedLocation.latitude, updatedLocation.longitude)}"
                 }
-                _uiState.update { state ->
-                    val refreshedList = state.trackedPersons.map { p ->
-                        if (p.targetUserId == updatedLocation.userId) {
-                            p.copy(locationName = resolvedName, isGeocoding = false)
-                        } else p
-                    }
-                    val updatedActiveCompass = if (state.activeCompassTarget?.targetUserId == updatedLocation.userId) {
-                        refreshedList.find { it.targetUserId == updatedLocation.userId }
-                    } else {
-                        state.activeCompassTarget
-                    }
-                    state.copy(
-                        trackedPersons = refreshedList,
-                        activeCompassTarget = updatedActiveCompass
-                    )
-                }
-                storage?.saveTrackedPersons(_uiState.value.trackedPersons)
+                applyResolvedLocationName(updatedLocation.userId, resolvedName)
             }
         }
     }
 
     /**
-     * Mengirimkan sinyal ping On-Demand ke seluruh anggota keluarga yang sedang dilacak.
+     * Mengirimkan sinyal ping On-Demand ke seluruh anggota keluarga yang sedang dilacak,
+     * lalu membaca posisi terbaru dalam satu panggilan batch.
      */
     fun pingAllTrackedPersons() {
         val persons = _uiState.value.trackedPersons
+        if (persons.isEmpty()) return
         viewModelScope.launch(ioDispatcher) {
             persons.forEach { person ->
                 launch {
@@ -822,12 +902,14 @@ class TrackingViewModel(
                     }
                 }
             }
+            delay(PING_PROCESSING_DELAY_MS)
+            fetchFamilyPositions(force = true)
         }
     }
 
     /**
      * Membuka mode navigasi panah kompas keluarga (Family Compass).
-     * Mempercepat interval polling pembaruan koordinat menjadi 5 detik.
+     * Kompas menyegarkan posisi target secara berkala lewat batch read (tanpa write/ping).
      */
     fun openFamilyCompass(person: TrackedPersonItem) {
         _uiState.update {
@@ -836,54 +918,43 @@ class TrackingViewModel(
                 activeCompassTarget = person
             )
         }
-        startPollingTrackedLocations(intervalMs = 5_000L)
+        startCompassRefresh()
     }
 
     /**
      * Menutup mode navigasi panah kompas dan kembali ke daftar keluarga.
-     * Mengembalikan interval polling lokasi ke interval normal 30 detik.
      */
     fun closeFamilyCompass() {
+        stopCompassRefresh()
         _uiState.update {
             it.copy(
                 currentTab = TrackingTab.TRACKED_FAMILY,
                 activeCompassTarget = null
             )
         }
-        startPollingTrackedLocations(intervalMs = 30_000L)
+        refreshTrackedLocations()
     }
 
     /**
-     * Memulai polling berkala ke server sebagai jaring pengaman konektivitas.
+     * Menyegarkan posisi target kompas berkala selama mode kompas aktif.
+     * Hanya membaca (batch getFamilyPositions), tidak pernah menulis location_requests.
      */
-    fun startPollingTrackedLocations(intervalMs: Long = 30_000L) {
-        pollingJob?.cancel()
-        pollingJob = viewModelScope.launch(ioDispatcher) {
-            authManager.ensureAuthenticated()
+    private fun startCompassRefresh() {
+        compassRefreshJob?.cancel()
+        compassRefreshJob = viewModelScope.launch(ioDispatcher) {
             while (true) {
-                val persons = _uiState.value.trackedPersons
-                persons.forEach { person ->
-                    launch {
-                        try {
-                            apiClient.requestLocationPing(person.targetUserId)
-                        } catch (e: Throwable) {
-                            logWarning("requestLocationPing(${person.targetUserId}) saat polling gagal: ${e.message}", e)
-                        }
-                    }
-                    observeTargetLocationRealtime(person.targetUserId)
-                    refreshTrackedPersonAddress(person.targetUserId)
-                }
-                kotlinx.coroutines.delay(intervalMs)
+                fetchFamilyPositions(force = true)
+                delay(compassRefreshIntervalMs)
             }
         }
     }
 
     /**
-     * Menghentikan polling berkala.
+     * Menghentikan penyegaran berkala mode kompas.
      */
-    fun stopPollingTrackedLocations() {
-        pollingJob?.cancel()
-        pollingJob = null
+    fun stopCompassRefresh() {
+        compassRefreshJob?.cancel()
+        compassRefreshJob = null
     }
 
     private fun isSelfOrDemo(targetUserId: String, localUid: String?, currentUid: String?): Boolean {
@@ -919,7 +990,6 @@ class TrackingViewModel(
      * Menghapus anggota keluarga dari daftar pelacakan permanen.
      */
     fun removeTrackedPerson(targetUserId: String) {
-        trackingJobs.remove(targetUserId)?.cancel()
         _uiState.update { state ->
             val updated = state.trackedPersons.filterNot { it.targetUserId == targetUserId }
             val updatedActiveCompass = if (state.activeCompassTarget?.targetUserId == targetUserId) null else state.activeCompassTarget
@@ -943,9 +1013,7 @@ class TrackingViewModel(
     override fun onCleared() {
         super.onCleared()
         tickerJob?.cancel()
-        pollingJob?.cancel()
+        compassRefreshJob?.cancel()
         activeTrackersJob?.cancel()
-        trackingJobs.values.forEach { it.cancel() }
-        trackingJobs.clear()
     }
 }

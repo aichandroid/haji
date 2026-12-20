@@ -50,14 +50,17 @@ interface TrackingApiClient {
         Result.failure(UnsupportedOperationException("getTrackedLocation belum diimplementasikan"))
 
     /**
+     * Mengambil posisi terkini banyak anggota keluarga sekaligus dalam satu panggilan.
+     * Dipakai agar layar keluarga cukup melakukan satu batch read per pembukaan layar,
+     * bukan satu snapshot listener per anggota.
+     */
+    suspend fun getFamilyPositions(targetUserIds: List<String>): Result<Map<String, UserLocation>> =
+        Result.success(emptyMap())
+
+    /**
      * Mengirimkan sinyal ping On-Demand ke Firestore agar target memperbarui koordinat GPS terkini seketika.
      */
     suspend fun requestLocationPing(targetUserId: String): Result<Unit> = Result.success(Unit)
-
-    /**
-     * Memantau perubahan koordinat target keluarga secara real-time via Firestore snapshot listener.
-     */
-    fun observeTrackedLocation(targetUserId: String): Flow<UserLocation> = emptyFlow()
 
     /**
      * Mengambil daftar relasi pelacak aktif yang memantau jemaah ini (targetUserId).

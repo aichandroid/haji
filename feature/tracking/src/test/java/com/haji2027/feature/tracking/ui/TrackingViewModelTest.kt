@@ -104,7 +104,7 @@ class TrackingViewModelTest {
 
     @After
     fun tearDown() {
-        viewModel.stopPollingTrackedLocations()
+        viewModel.stopCompassRefresh()
         Dispatchers.resetMain()
     }
 
@@ -564,21 +564,64 @@ class TrackingViewModelTest {
     }
 
     @Test
-    fun `refreshTrackedPersonAddress triggers on-demand requestLocationPing in background`() = testScope.runTest {
+    fun `refreshTrackedPersonAddress never sends requestLocationPing`() = testScope.runTest {
+        fakeApiClient.pingRequests.clear()
         viewModel.refreshTrackedPersonAddress("target_ayah_01")
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertTrue(fakeApiClient.pingRequests.contains("target_ayah_01"))
+        assertTrue(fakeApiClient.pingRequests.isEmpty())
     }
 
     @Test
-    fun `startPollingTrackedLocations sends requestLocationPing to all tracked persons`() = testScope.runTest {
-        viewModel.startPollingTrackedLocations(10_000L)
-        testDispatcher.scheduler.advanceTimeBy(100L)
-        viewModel.stopPollingTrackedLocations()
+    fun `requestTrackedPersonLocation sends requestLocationPing and refreshes position`() = testScope.runTest {
+        fakeApiClient.pingRequests.clear()
+        fakeApiClient.mockTrackedLocation = UserLocation(
+            userId = "target_ayah_01",
+            latitude = 21.411111,
+            longitude = 39.811111,
+            accuracyMeters = 3.0f,
+            updatedAtEpochMs = 1779600077777L
+        )
+
+        viewModel.requestTrackedPersonLocation("target_ayah_01")
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertTrue(fakeApiClient.pingRequests.contains("target_ayah_01"))
+        assertEquals(listOf("target_ayah_01"), fakeApiClient.pingRequests)
+        val person = viewModel.uiState.value.trackedPersons.first()
+        assertEquals(21.411111, person.latitude, 0.0001)
+        assertEquals(39.811111, person.longitude, 0.0001)
+    }
+
+    @Test
+    fun `refreshTrackedLocations uses one batch call and caches for 5 minutes`() = testScope.runTest {
+        fakeApiClient.familyPositionsCalls = 0
+        fakeApiClient.mockFamilyPositions = mapOf(
+            "target_ayah_01" to UserLocation(
+                userId = "target_ayah_01",
+                latitude = 21.425000,
+                longitude = 39.830000,
+                accuracyMeters = 2.5f,
+                updatedAtEpochMs = 1779600099999L
+            )
+        )
+
+        viewModel.refreshTrackedLocations()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(1, fakeApiClient.familyPositionsCalls)
+
+        val updated = viewModel.uiState.value.trackedPersons.first()
+        assertEquals(21.425000, updated.latitude, 0.0001)
+        assertEquals(39.830000, updated.longitude, 0.0001)
+
+        // Panggilan kedua dalam 5 menit harus dilewati (cache)
+        viewModel.refreshTrackedLocations()
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(1, fakeApiClient.familyPositionsCalls)
+
+        // Paksa lewat cache
+        viewModel.refreshTrackedLocations(force = true)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(2, fakeApiClient.familyPositionsCalls)
     }
 
     @Test
@@ -592,12 +635,14 @@ class TrackingViewModelTest {
     }
 
     @Test
-    fun `navigateTo TRACKED_FAMILY triggers on-demand ping to all tracked members`() = testScope.runTest {
+    fun `navigateTo TRACKED_FAMILY refreshes via batch read without ping`() = testScope.runTest {
         fakeApiClient.pingRequests.clear()
+        fakeApiClient.familyPositionsCalls = 0
         viewModel.navigateTo(TrackingTab.TRACKED_FAMILY)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        assertTrue(fakeApiClient.pingRequests.contains("target_ayah_01"))
+        assertTrue(fakeApiClient.pingRequests.isEmpty())
+        assertEquals(1, fakeApiClient.familyPositionsCalls)
     }
 
     @Test
@@ -611,7 +656,7 @@ class TrackingViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(TrackingTab.FAMILY_COMPASS, state.currentTab)
         assertEquals(person, state.activeCompassTarget)
-        viewModel.stopPollingTrackedLocations()
+        viewModel.stopCompassRefresh()
     }
 
     @Test
@@ -631,7 +676,7 @@ class TrackingViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(TrackingTab.TRACKED_FAMILY, state.currentTab)
         assertNull(state.activeCompassTarget)
-        viewModel.stopPollingTrackedLocations()
+        viewModel.stopCompassRefresh()
     }
 
     @Test
@@ -650,7 +695,7 @@ class TrackingViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(TrackingTab.TRACKED_FAMILY, state.currentTab)
         assertNull(state.activeCompassTarget)
-        viewModel.stopPollingTrackedLocations()
+        viewModel.stopCompassRefresh()
     }
 
     @Test
@@ -659,7 +704,7 @@ class TrackingViewModelTest {
 
         val person = viewModel.uiState.value.trackedPersons.first()
         viewModel.openFamilyCompass(person)
-        viewModel.stopPollingTrackedLocations()
+        viewModel.stopCompassRefresh()
         testDispatcher.scheduler.runCurrent()
 
         // Perangkat berpindah posisi GPS
@@ -687,25 +732,29 @@ class TrackingViewModelTest {
     }
 
     @Test
-    fun `realtime target location update updates activeCompassTarget coordinates`() = testScope.runTest {
+    fun `compass refreshes via batch positions without sending pings`() = testScope.runTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         val person = viewModel.uiState.value.trackedPersons.first()
-        viewModel.openFamilyCompass(person)
-        viewModel.stopPollingTrackedLocations()
-        viewModel.observeTargetLocationRealtime(person.targetUserId)
-        testDispatcher.scheduler.runCurrent()
-
-        val updatedLocation = UserLocation(
-            userId = person.targetUserId,
-            latitude = 21.425000,
-            longitude = 39.830000,
-            accuracyMeters = 2.5f,
-            updatedAtEpochMs = 1779600099999L
+        fakeApiClient.pingRequests.clear()
+        fakeApiClient.familyPositionsCalls = 0
+        fakeApiClient.mockFamilyPositions = mapOf(
+            person.targetUserId to UserLocation(
+                userId = person.targetUserId,
+                latitude = 21.425000,
+                longitude = 39.830000,
+                accuracyMeters = 2.5f,
+                updatedAtEpochMs = 1779600099999L
+            )
         )
-        fakeApiClient.locationFlow.emit(updatedLocation)
-        testDispatcher.scheduler.runCurrent()
 
+        viewModel.openFamilyCompass(person)
+        testDispatcher.scheduler.advanceTimeBy(100L)
+        viewModel.stopCompassRefresh()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertTrue(fakeApiClient.pingRequests.isEmpty())
+        assertTrue(fakeApiClient.familyPositionsCalls >= 1)
         val active = viewModel.uiState.value.activeCompassTarget
         assertNotNull(active)
         assertEquals(21.425000, active!!.latitude, 0.0001)
@@ -719,7 +768,7 @@ class TrackingViewModelTest {
 
         val person = viewModel.uiState.value.trackedPersons.first()
         viewModel.openFamilyCompass(person)
-        viewModel.stopPollingTrackedLocations()
+        viewModel.stopCompassRefresh()
         testDispatcher.scheduler.runCurrent()
 
         fakeApiClient.mockTrackedLocation = UserLocation(
@@ -740,23 +789,26 @@ class TrackingViewModelTest {
     }
 
     @Test
-    fun `openFamilyCompass restarts polling with faster 5s interval and closeFamilyCompass restores 30s interval`() = testScope.runTest {
+    fun `openFamilyCompass starts batch refresh loop and closeFamilyCompass stops it`() = testScope.runTest {
         testDispatcher.scheduler.advanceUntilIdle()
 
         val person = viewModel.uiState.value.trackedPersons.first()
         fakeApiClient.pingRequests.clear()
+        fakeApiClient.familyPositionsCalls = 0
 
         viewModel.openFamilyCompass(person)
         testDispatcher.scheduler.advanceTimeBy(100L)
 
-        assertTrue(fakeApiClient.pingRequests.contains(person.targetUserId))
+        assertTrue(fakeApiClient.pingRequests.isEmpty())
+        assertTrue(fakeApiClient.familyPositionsCalls >= 1)
 
         viewModel.closeFamilyCompass()
-        testDispatcher.scheduler.advanceTimeBy(100L)
+        val callsAfterClose = fakeApiClient.familyPositionsCalls
+        testDispatcher.scheduler.advanceTimeBy(30_000L)
 
+        assertEquals(callsAfterClose, fakeApiClient.familyPositionsCalls)
         assertEquals(TrackingTab.TRACKED_FAMILY, viewModel.uiState.value.currentTab)
         assertNull(viewModel.uiState.value.activeCompassTarget)
-        viewModel.stopPollingTrackedLocations()
     }
 
     @Test
@@ -909,13 +961,18 @@ private class FakeTrackingApiClient : TrackingApiClient {
     }
 
     val pingRequests = mutableListOf<String>()
-    val locationFlow = MutableSharedFlow<UserLocation>()
+    var familyPositionsCalls = 0
+    var mockFamilyPositions: Map<String, UserLocation> = emptyMap()
     val activeTrackersFlow = MutableSharedFlow<List<com.haji2027.core.model.TrackingRelation>>()
     var mockActiveTrackers: List<com.haji2027.core.model.TrackingRelation> = emptyList()
 
-    override fun observeTrackedLocation(targetUserId: String): Flow<UserLocation> = locationFlow
     override fun observeActiveTrackers(targetUserId: String): Flow<List<com.haji2027.core.model.TrackingRelation>> = activeTrackersFlow
     override suspend fun getActiveTrackers(targetUserId: String): Result<List<com.haji2027.core.model.TrackingRelation>> = Result.success(mockActiveTrackers)
+
+    override suspend fun getFamilyPositions(targetUserIds: List<String>): Result<Map<String, UserLocation>> {
+        familyPositionsCalls++
+        return Result.success(mockFamilyPositions)
+    }
 
     override suspend fun requestLocationPing(targetUserId: String): Result<Unit> {
         pingRequests.add(targetUserId)

@@ -310,6 +310,59 @@ class TrackingApiClientTest {
     }
 
     @Test
+    fun `getFamilyPositions calls Cloud Functions batch endpoint and maps positions`() = runBlocking {
+        fakeFunctionsCaller.mockResponse = mapOf(
+            "status" to "SUCCESS",
+            "positions" to listOf(
+                mapOf(
+                    "target_user_id" to "usr_ayah_123",
+                    "latitude" to 21.4225,
+                    "longitude" to 39.8262,
+                    "accuracy_meters" to 4.0,
+                    "updated_at_epoch_ms" to 1779600000000L
+                )
+            )
+        )
+
+        val result = apiClient.getFamilyPositions(listOf("usr_ayah_123"))
+
+        assertTrue(result.isSuccess)
+        val positions = result.getOrThrow()
+        assertEquals("getFamilyPositions", fakeFunctionsCaller.lastCalledFunction)
+        assertEquals(listOf("usr_ayah_123"), fakeFunctionsCaller.lastCalledData?.get("target_user_ids"))
+        val ayah = positions["usr_ayah_123"]
+        assertNotNull(ayah)
+        assertEquals(21.4225, ayah?.latitude ?: 0.0, 0.0001)
+        assertEquals(39.8262, ayah?.longitude ?: 0.0, 0.0001)
+        assertEquals(4.0f, ayah?.accuracyMeters ?: 0f, 0.01f)
+    }
+
+    @Test
+    fun `getFamilyPositions falls back to local cache when Cloud Functions unreachable`() = runBlocking {
+        fakeFunctionsCaller.mockResponse = mapOf("status" to "SUCCESS")
+        apiClient.syncLocations(
+            listOf(
+                LocationPointDto(
+                    userId = "usr_ayah_123",
+                    latitude = 21.4230,
+                    longitude = 39.8260,
+                    accuracyMeters = 3.5f,
+                    timestampEpochMs = 1779600050000L
+                )
+            )
+        )
+
+        fakeFunctionsCaller.shouldFail = true
+        val result = apiClient.getFamilyPositions(listOf("usr_ayah_123"))
+
+        assertTrue(result.isSuccess)
+        val cached = result.getOrThrow()["usr_ayah_123"]
+        assertNotNull(cached)
+        assertEquals(21.4230, cached?.latitude ?: 0.0, 0.0001)
+        assertEquals(39.8260, cached?.longitude ?: 0.0, 0.0001)
+    }
+
+    @Test
     fun `generatePairingToken fails when unauthenticated`() = runBlocking {
         fakeAuthManager.shouldFailAuth = true
 

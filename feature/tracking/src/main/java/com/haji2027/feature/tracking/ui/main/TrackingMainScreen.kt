@@ -37,7 +37,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -193,11 +192,9 @@ fun TrackingMainScreen(
         }
     }
 
-    DisposableEffect(Unit) {
-        viewModel.startPollingTrackedLocations()
-        onDispose {
-            viewModel.stopPollingTrackedLocations()
-        }
+    // Tidak ada polling otomatis: cukup satu batch read (di-cache 5 menit) saat layar dibuka.
+    LaunchedEffect(Unit) {
+        viewModel.refreshTrackedLocations()
     }
 
     when (uiState.currentTab) {
@@ -225,8 +222,9 @@ fun TrackingMainScreen(
         TrackingTab.TRACKED_FAMILY -> {
             TrackedFamilyScreen(
                 trackedPersons = uiState.trackedPersons,
-                onRefreshAddress = { id -> viewModel.refreshTrackedPersonAddress(id) },
-                onRefreshAll = { viewModel.refreshAllTrackedAddresses() },
+                onLoadPositions = { viewModel.refreshTrackedLocations() },
+                onRequestAllLocations = { viewModel.pingAllTrackedPersons() },
+                onRequestLocation = { id -> viewModel.requestTrackedPersonLocation(id) },
                 onNavigateToScan = { viewModel.navigateTo(TrackingTab.SCAN_QR) },
                 onBack = { viewModel.navigateBack() },
                 onDeletePerson = { id -> viewModel.removeTrackedPerson(id) },
