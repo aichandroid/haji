@@ -1,0 +1,8 @@
+{
+  "name": "haji2027-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@google-cloud/text-to-speech": "^6.0.0"
+  }
+}

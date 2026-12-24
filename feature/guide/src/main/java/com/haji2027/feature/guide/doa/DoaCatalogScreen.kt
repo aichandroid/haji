@@ -33,7 +33,9 @@ import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,9 +52,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,6 +93,10 @@ fun DoaCatalogScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val multiplier = uiState.textSizeScale.multiplier
+    val context = LocalContext.current
+    val audioPlayer = remember { DoaAudioPlayer(context) }
+    var playingDoaId by remember { mutableStateOf<String?>(null) }
+    DisposableEffect(Unit) { onDispose { audioPlayer.stop() } }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -288,7 +299,23 @@ fun DoaCatalogScreen(
                             doa = doa,
                             isExpanded = isExpanded,
                             multiplier = multiplier,
-                            onToggleExpand = { viewModel.toggleExpandDoa(doa.id) }
+                            isPlaying = playingDoaId == doa.id,
+                            onToggleExpand = {
+                                if (playingDoaId == doa.id) {
+                                    audioPlayer.stop()
+                                    playingDoaId = null
+                                }
+                                viewModel.toggleExpandDoa(doa.id)
+                            },
+                            onPlayToggle = {
+                                if (playingDoaId == doa.id) {
+                                    audioPlayer.stop()
+                                    playingDoaId = null
+                                } else {
+                                    audioPlayer.play(doa.id)
+                                    playingDoaId = doa.id
+                                }
+                            }
                         )
                     }
                 }
@@ -305,7 +332,9 @@ fun DoaCatalogCard(
     doa: DoaItem,
     isExpanded: Boolean,
     multiplier: Float,
+    isPlaying: Boolean,
     onToggleExpand: () -> Unit,
+    onPlayToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -422,12 +451,28 @@ fun DoaCatalogCard(
                             .padding(HajjDimens.SpaceMedium),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = "Teks Arab:",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MutedTextSlate
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Teks Arab:",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MutedTextSlate
+                            )
+                            IconButton(
+                                onClick = onPlayToggle,
+                                modifier = Modifier.size(HajjDimens.MinTouchTargetSize)
+                            ) {
+                                Icon(
+                                    imageVector = if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                                    contentDescription = if (isPlaying) "Hentikan audio doa" else "Putar audio doa",
+                                    tint = PrimaryTrustBlue
+                                )
+                            }
+                        }
 
                         Text(
                             text = doa.arabicText,

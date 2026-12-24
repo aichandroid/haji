@@ -17,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,6 +35,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +68,10 @@ fun DoaScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val multiplier = uiState.textSizeScale.multiplier
+    val context = LocalContext.current
+    val audioPlayer = remember { DoaAudioPlayer(context) }
+    var isPlaying by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { audioPlayer.stop() } }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -167,12 +179,36 @@ fun DoaScreen(
                                 .padding(HajjDimens.SpaceLarge),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Text(
-                                text = "Teks Arab:",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MutedTextSlate
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "Teks Arab:",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MutedTextSlate
+                                )
+                                IconButton(
+                                    onClick = {
+                                        if (isPlaying) {
+                                            audioPlayer.stop()
+                                            isPlaying = false
+                                        } else {
+                                            audioPlayer.play(reading.readingId)
+                                            isPlaying = true
+                                        }
+                                    },
+                                    modifier = Modifier.size(HajjDimens.MinTouchTargetSize)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                                        contentDescription = if (isPlaying) "Hentikan audio doa" else "Putar audio doa",
+                                        tint = PrimaryTrustBlue
+                                    )
+                                }
+                            }
 
                             Text(
                                 text = reading.arabicText,

@@ -13,7 +13,7 @@ Jemaah lansia bisa menekan tombol play pada doa Arab dan mendengarnya tanpa inte
 
 ## Tech Stack
 - Kotlin 2.0.21, Compose (sudah ada di `:feature:guide`).
-- Audio: `assets/audio/doa/*.m4a` (AAC-LC mono 32 kbps, hasil TTS `ar-XA` WaveNet/Neural2).
+- Audio: `assets/audio/doa/*.mp3` (MP3 mono 24 kbps, hasil TTS `ar-XA-Neural2-A`).
 - Playback: `android.media.MediaPlayer` (stdlib).
 - Generator: Node 20 + `@google-cloud/text-to-speech` (dev-only, bukan dependensi app).
 
@@ -57,7 +57,8 @@ Konvensi: nama file audio = `id` doa persis; tombol senduh 56 dp; tanpa state ne
 4. Test "semua doa punya audio" hijau.
 5. Teks Indonesia tidak pernah dibacakan.
 
-## Open Questions
-1. Voice final: `ar-XA` WaveNet ($4/1M, gratis 4M/bln) atau Neural2 ($16/1M, gratis 1M/bln)? WaveNet cukup untuk doa; Neural2 hanya jika ingin lebih halus.
-2. Auto-stop saat pindah doa/kartu collapse: ya (default saya) atau biarkan lanjut?
-3. Tombol juga di layar baca `DoaScreen` atau cukup di kartu katalog? Default: keduanya.
+## Decisions (resolved 2026-12-20)
+1. Voice: **Neural2** (`ar-XA-Neural2-A`).
+2. Auto-stop saat pindah doa/kartu collapse: **ya**.
+3. Tombol play di kartu katalog **dan** layar baca `DoaScreen`: **keduanya**.
+4. Format audio: **MP3 mono 24 kbps** (bukan m4a/AAC — Google TTS tidak bisa output AAC; MP3 langsung dari API, tanpa langkah konversi).
