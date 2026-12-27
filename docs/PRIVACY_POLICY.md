@@ -1,6 +1,6 @@
 # Kebijakan Privasi - Panduan Haji 2027
 
-**Terakhir diperbarui:** 15 Desember 2026
+**Terakhir diperbarui:** 26 Desember 2026
 
 Kebijakan Privasi ini menjelaskan cara aplikasi **Panduan Haji 2027** (`com.petunjukhaji.app`) mengelola informasi saat Anda menggunakan fitur panduan ibadah, penanda tempat, maupun pelacakan lokasi keluarga. Aplikasi ini gratis sepenuhnya, bebas iklan, bebas SDK analitik pelacakan iklan, dan tidak menyediakan pembelian dalam aplikasi.
 
@@ -26,7 +26,7 @@ Jika Anda secara sukarela mengetuk dan mengaktifkan fitur **Lacak Keluarga**:
 Izin kamera hanya diminta saat Anda memilih tab **Pindai Kamera** di menu Pindai QR Keluarga untuk membaca kode QR di layar ponsel anggota keluarga menggunakan **Google ML Kit Barcode Scanning** secara langsung di perangkat. Foto atau video kamera tidak pernah direkam, disimpan, maupun diunggah ke server.
 
 ### 1.4 Informasi yang Tidak Kami Kumpulkan
-Aplikasi ini **tidak** mengakses, membaca, maupun mengumpulkan kontak buku telepon Anda, riwayat panggilan, SMS, berkas foto/galeri, daftar aplikasi terpasang lain, maupun data keuangan atau kartu pembayaran.
+Aplikasi ini **tidak** mengakses, membaca, maupun mengumpulkan kontak buku telepon Anda, riwayat panggilan, SMS, berkas foto/galeri, daftar aplikasi terpasang lain, maupun data keuangan atau kartu pembayaran. Aplikasi juga tidak meminta izin mikrofon; audio bacaan doa diputar dari berkas MP3 bawaan aplikasi secara lokal tanpa mengunggah atau merekam apa pun.
 
 ## 2. Tujuan Penggunaan Data
 

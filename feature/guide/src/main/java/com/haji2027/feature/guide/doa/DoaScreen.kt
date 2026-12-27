@@ -165,6 +165,9 @@ fun DoaScreen(
                         .padding(HajjDimens.SpaceMedium),
                     verticalArrangement = Arrangement.spacedBy(HajjDimens.SpaceMedium)
                 ) {
+                    val hasAudio = remember(reading.readingId) {
+                        audioPlayer.hasAudio(reading.readingId)
+                    }
                     // 1. Kartu Teks Arab Utama
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -190,23 +193,26 @@ fun DoaScreen(
                                     fontWeight = FontWeight.Bold,
                                     color = MutedTextSlate
                                 )
-                                IconButton(
-                                    onClick = {
-                                        if (isPlaying) {
-                                            audioPlayer.stop()
-                                            isPlaying = false
-                                        } else {
-                                            audioPlayer.play(reading.readingId)
-                                            isPlaying = true
-                                        }
-                                    },
-                                    modifier = Modifier.size(HajjDimens.MinTouchTargetSize)
-                                ) {
-                                    Icon(
-                                        imageVector = if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
-                                        contentDescription = if (isPlaying) "Hentikan audio doa" else "Putar audio doa",
-                                        tint = PrimaryTrustBlue
-                                    )
+                                if (hasAudio) {
+                                    IconButton(
+                                        onClick = {
+                                            if (isPlaying) {
+                                                audioPlayer.stop()
+                                                isPlaying = false
+                                            } else {
+                                                isPlaying = audioPlayer.play(reading.readingId) {
+                                                    isPlaying = false
+                                                }
+                                            }
+                                        },
+                                        modifier = Modifier.size(HajjDimens.MinTouchTargetSize)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
+                                            contentDescription = if (isPlaying) "Hentikan audio doa" else "Putar audio doa",
+                                            tint = PrimaryTrustBlue
+                                        )
+                                    }
                                 }
                             }
 

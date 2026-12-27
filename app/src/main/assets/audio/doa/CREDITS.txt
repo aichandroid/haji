@@ -1,0 +1,16 @@
+Audio doa — sumber & kredit
+
+doa_naik_kendaraan: Recitation by Muhammad Jumah for OpenDua (CC BY 4.0), OD-206.
+doa_raudhah: Muhammad Jumah for OpenDua (CC BY 4.0), OD-263 + OD-084 (frasa pertama).
+doa_setelah_talbiyah: Muhammad Jumah for OpenDua (CC BY 4.0), OD-053 (frasa shalawat pertama)
+  + KBIH Aisyiyah Kebumen (archive.org: doa-sesudah-shalawat-kbih-aisyiyah-kebumen).
+doa_niat_umrah: KBIH Aisyiyah Kebumen (archive.org: bacaan-niat-umrah-kbih-aisyiyah-kebumen).
+doa_maqam_ibrahim: Mishary Rashid Alafasy, QS Al-Baqarah 125 (potongan) via everyayah.com.
+doa_masyaril_haram: Mishary Rashid Alafasy, QS Al-Baqarah 198 (potongan) + takbir
+  (OpenDua OD-206 dan QS Ash-Shaffat 35 potongan) via everyayah.com.
+doa_tahallul: Pembacaan hadits Bukhari 1728 (potongan) via YouTube @SubhanakaMedia
+  (84b_UXM85tM).
+doa_sesudah_jumrah: TTS (belum ditemukan rekaman manusia dengan teks persis).
+
+Lisensi OpenDua (audio): CC BY 4.0 — https://opendua.org/licence/audio
+Recitation by Muhammad Jumah for OpenDua. Human Development Fund / Ihsan Labs.

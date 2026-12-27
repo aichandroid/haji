@@ -5,7 +5,7 @@
 **Email Dukungan:** aismu.developer@gmail.com  
 **Alamat Pengembang:** Jl. Dr. Susilo no. 60 Bandar Lampung  
 **URL Kebijakan Privasi (Aktif):** https://hadis.aismu.my.id/privacy-policy  
-**Pembaruan Dokumen:** 15 Desember 2026
+**Pembaruan Dokumen:** 26 Desember 2026
 
 Dokumen ini berisi panduan siap salin untuk mengisi formulir **Data Safety**, **Content Rating (IARC)**, **Deklarasi Foreground Service (`location`)**, dan **App Access / Review Notes** di Google Play Console sesuai perilaku aktual aplikasi pada kode sumber.
 
@@ -42,7 +42,11 @@ Pastikan item berikut **tidak dicentang** saat mengisi Data Safety karena seluru
 - **Foto dan Video (`CAMERA`)**: Kamera hanya memproses deteksi kode QR di perangkat melalui Google ML Kit Barcode Scanning dan tidak pernah merekam atau mengunggah gambar.
 - **Kontak, SMS, Log Panggilan**: Tidak ada izin membaca kontak buku telepon, SMS, ataupun riwayat panggilan.
 - **Data Ibadah dan Profil Pribadi**: Progres ceklis manasik, daftar Doa Saya, daftar Tempat Saya, serta nomor petugas kloter hanya disimpan di database Room dan `SharedPreferences` lokal.
-- **Info Keuangan dan Audio**: Tidak ada transaksi pembayaran, iklan, ataupun izin mikrofon (`RECORD_AUDIO` sudah dihapus).
+- **Info Keuangan dan Audio**: Tidak ada transaksi pembayaran, iklan, ataupun izin mikrofon (`RECORD_AUDIO` tidak ada). Audio bacaan 27 doa diputar dari berkas MP3 bawaan aplikasi (`assets/audio/doa/`) secara lokal tanpa internet dan tanpa merekam suara pengguna.
+
+### 1.4 Catatan Pembaruan 1.1.0 (26 Desember 2026)
+
+Pembaruan `1.1.0 (2)` menambahkan audio bacaan 27 doa offline (`assets/audio/doa/*.mp3`) dan optimasi kuota Lacak Keluarga (agregasi unggah lokasi 5 menit, permintaan posisi on-demand, serta endpoint batch `getFamilyPositions`). Tidak ada izin Android baru, tidak ada data pribadi tambahan yang dikumpulkan, dan formulir Data Safety di atas tetap berlaku tanpa perubahan. Panduan lengkap unggah rilis ada di `docs/PLAY_CONSOLE_UPDATE_1.1.0.md`.
 
 ---
 
@@ -137,7 +141,7 @@ Pilih: **All functionality in my app is available without any access restriction
 <Tempel 1 link YouTube Unlisted video demo FGS Location di sini>
 
 2. APP ACCESS & NO LOGIN REQUIRED
-Panduan Haji 2027 works completely offline for manasik guides, prayers (doa), tawaf/sai counters, saved places, and emergency contacts with no sign-up, password, or email required.
+Panduan Haji 2027 works completely offline for manasik guides, prayers (doa) with bundled offline audio playback, tawaf/sai counters, saved places, and emergency contacts with no sign-up, password, or email required.
 The Family Tracking ("Lacak") feature uses Firebase Anonymous Authentication (device session UID) automatically only when the user opts in to pair with a family device.
 
 3. HOW TO TEST FAMILY TRACKING (2 DEVICES OR EMULATOR + PHONE)

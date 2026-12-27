@@ -55,6 +55,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -97,6 +98,13 @@ fun DoaCatalogScreen(
     val audioPlayer = remember { DoaAudioPlayer(context) }
     var playingDoaId by remember { mutableStateOf<String?>(null) }
     DisposableEffect(Unit) { onDispose { audioPlayer.stop() } }
+    LaunchedEffect(uiState.doaList, uiState.expandedDoaId) {
+        val playingId = playingDoaId ?: return@LaunchedEffect
+        if (uiState.expandedDoaId != playingId || uiState.doaList.none { it.id == playingId }) {
+            audioPlayer.stop()
+            playingDoaId = null
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -301,7 +309,7 @@ fun DoaCatalogScreen(
                             multiplier = multiplier,
                             isPlaying = playingDoaId == doa.id,
                             onToggleExpand = {
-                                if (playingDoaId == doa.id) {
+                                if (playingDoaId != null) {
                                     audioPlayer.stop()
                                     playingDoaId = null
                                 }
@@ -312,8 +320,10 @@ fun DoaCatalogScreen(
                                     audioPlayer.stop()
                                     playingDoaId = null
                                 } else {
-                                    audioPlayer.play(doa.id)
-                                    playingDoaId = doa.id
+                                    val started = audioPlayer.play(doa.id) {
+                                        if (playingDoaId == doa.id) playingDoaId = null
+                                    }
+                                    playingDoaId = if (started) doa.id else null
                                 }
                             }
                         )

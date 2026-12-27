@@ -309,6 +309,30 @@ Sebelum dibagikan kepada jemaah, periksa nilai hash SHA-256 berkas APK:
 sha256sum app/build/outputs/apk/release/app-release.apk
 ```
 
+### Membuat Android App Bundle (AAB) untuk Google Play Console
+
+1. Siapkan keystore upload dan variabel lingkungan berikut (jangan commit nilai sandi ke repositori):
+   ```bash
+   export HAJI_KEYSTORE_PATH=/path/ke/app/release.keystore
+   export HAJI_KEYSTORE_PASSWORD='...'
+   export HAJI_KEY_ALIAS='...'
+   export HAJI_KEY_PASSWORD='...'
+   ```
+2. Jalankan build AAB rilis:
+   ```bash
+   ./gradlew :app:bundleRelease
+   ```
+3. Berkas AAB berada di:
+   ```
+   app/build/outputs/bundle/release/app-release.aab
+   ```
+4. Verifikasi tanda tangan dan checksum:
+   ```bash
+   jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+   sha256sum app/build/outputs/bundle/release/app-release.aab
+   ```
+   Salin ke `distribution/play/` dengan nama versi lalu unggah ke Play Console. Panduan lengkap per rilis ada di `docs/PLAY_CONSOLE_UPDATE_1.1.0.md`.
+
 ---
 
 ## Kebijakan Privasi & Keamanan Data

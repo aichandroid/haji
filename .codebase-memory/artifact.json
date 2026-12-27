@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "c4dbd10c4fe2f7f5777d92fddbd70d60b11ccda5",
-    "indexed_at": "2026-12-19T09:54:34Z",
+    "commit": "ca309bceb4a945763662ebea81a46da72251da09",
+    "indexed_at": "2026-12-27T10:08:48Z",
     "project": "mnt-data-haji",
-    "nodes": 23791,
-    "edges": 38181,
-    "original_size": 183042048,
-    "compressed_size": 4462839,
-    "compression_level": 9
+    "nodes": 3730,
+    "edges": 14866,
+    "original_size": 16121856,
+    "compressed_size": 3054294,
+    "compression_level": 3
 }
