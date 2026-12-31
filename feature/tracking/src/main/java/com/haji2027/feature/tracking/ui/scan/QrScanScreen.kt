@@ -1,5 +1,8 @@
 package com.haji2027.feature.tracking.ui.scan
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -46,10 +50,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,6 +74,10 @@ import com.haji2027.core.designsystem.theme.TypographyButton
 import com.haji2027.core.designsystem.theme.TypographyElderlyBody
 import com.haji2027.core.designsystem.theme.TypographyElderlyTitle
 import com.haji2027.feature.tracking.ui.ClaimQrState
+import com.haji2027.feature.tracking.ui.components.decodeQrFromUri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Mode input pemindaian QR token pasangan.
@@ -97,7 +107,34 @@ fun QrScanScreen(
     var isCameraScannedSuccess by remember { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val quickLabels = listOf("Anak", "Istri", "Suami", "Adik/Kakak", "Menantu", "Keluarga")
+    val qrImagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val decoded = withContext(Dispatchers.IO) { decodeQrFromUri(context, uri) }
+                if (decoded != null) {
+                    qrInput = decoded
+                    scanMode = ScanMode.MANUAL
+                    isCameraScannedSuccess = false
+                    Toast.makeText(
+                        context,
+                        "Kode QR berhasil dibaca dari gambar.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Kode QR tidak ditemukan di gambar. Pastikan gambar kode QR terlihat jelas.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -131,7 +168,7 @@ fun QrScanScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "Pindai QR Keluarga",
+                    text = "Pindai QR Lokasi",
                     style = TypographyElderlyTitle,
                     color = PrimaryDarkNavy
                 )
@@ -415,6 +452,29 @@ fun QrScanScreen(
                             shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))
+
+                OutlinedButton(
+                    onClick = { qrImagePicker.launch("image/*") },
+                    enabled = claimState !is ClaimQrState.Loading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(HajjDimens.MinTouchTargetSize),
+                    shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PhotoLibrary,
+                        contentDescription = null,
+                        modifier = Modifier.size(HajjDimens.IconSmall),
+                        tint = PrimaryTrustBlue
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Ambil Gambar QR dari Penyimpanan",
+                        style = TypographyButton.copy(color = PrimaryTrustBlue)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(HajjDimens.SpaceMedium))

@@ -229,10 +229,6 @@ fun TrackingMainScreen(
                 onBack = { viewModel.navigateBack() },
                 onDeletePerson = { id -> viewModel.removeTrackedPerson(id) },
                 onNavigateToCompass = { person -> viewModel.openFamilyCompass(person) },
-                onClaimQrImage = { qrPayload ->
-                    viewModel.claimScannedQr(qrPayload, "Keluarga")
-                    viewModel.navigateTo(TrackingTab.SCAN_QR)
-                },
                 modifier = modifier
             )
         }
@@ -530,8 +526,8 @@ private fun TrackingHubContent(
                 )
 
                 TrackingHubMenuCard(
-                    title = "Pindai QR Keluarga",
-                    subtitle = "Pindai kode QR atau tempel token untuk memantau anggota keluarga.",
+                    title = "Pindai QR Lokasi",
+                    subtitle = "Pindai kode QR, ambil gambar QR dari penyimpanan, atau tempel token untuk memantau lokasi keluarga.",
                     icon = Icons.Default.QrCodeScanner,
                     badgeText = "Pindai / Input",
                     onClick = onNavigateToScan

@@ -122,7 +122,7 @@ internal fun shareQrToWhatsApp(context: Context, payload: String): Boolean {
     }
 
     val message = "Assalamu'alaikum, ini kode QR lokasi saya di Panduan Haji 2027. " +
-        "Silakan buka menu \"Keluarga yang Saya Lacak\" lalu pilih \"Ambil Gambar QR\" " +
+        "Silakan buka menu \"Pindai QR Lokasi\" lalu pilih \"Ambil Gambar QR dari Penyimpanan\" " +
         "untuk memindai gambar ini. Kode berlaku 5 menit."
 
     val shareIntent = Intent(Intent.ACTION_SEND).apply {
