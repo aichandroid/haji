@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -54,6 +56,7 @@ import com.haji2027.core.designsystem.theme.TypographyElderlyBody
 import com.haji2027.core.designsystem.theme.TypographyElderlyTitle
 import com.haji2027.feature.tracking.ui.ShareQrState
 import com.haji2027.feature.tracking.ui.components.QrCodeCanvas
+import com.haji2027.feature.tracking.ui.components.shareQrToWhatsApp
 import java.util.Locale
 
 /**
@@ -70,6 +73,7 @@ fun QrShareScreen(
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -367,6 +371,38 @@ fun QrShareScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(HajjDimens.TouchTargetGap)
             ) {
+                val readyState = shareState as? ShareQrState.Ready
+                if (readyState != null) {
+                    Button(
+                        onClick = {
+                            val sent = shareQrToWhatsApp(context, readyState.qrPayload)
+                            if (!sent) {
+                                android.widget.Toast.makeText(
+                                    context,
+                                    "Gagal membuka WhatsApp. Pastikan WhatsApp terpasang.",
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(HajjDimens.MinTouchTargetSize),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF25D366)),
+                        shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(HajjDimens.IconSmall)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Kirim via WhatsApp",
+                            style = TypographyButton
+                        )
+                    }
+                }
+
                 Button(
                     onClick = onGenerateNewCode,
                     modifier = Modifier

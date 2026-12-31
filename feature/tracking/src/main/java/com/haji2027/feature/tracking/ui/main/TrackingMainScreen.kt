@@ -229,6 +229,10 @@ fun TrackingMainScreen(
                 onBack = { viewModel.navigateBack() },
                 onDeletePerson = { id -> viewModel.removeTrackedPerson(id) },
                 onNavigateToCompass = { person -> viewModel.openFamilyCompass(person) },
+                onClaimQrImage = { qrPayload ->
+                    viewModel.claimScannedQr(qrPayload, "Keluarga")
+                    viewModel.navigateTo(TrackingTab.SCAN_QR)
+                },
                 modifier = modifier
             )
         }

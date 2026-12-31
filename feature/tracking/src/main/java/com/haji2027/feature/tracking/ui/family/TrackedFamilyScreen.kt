@@ -1,5 +1,8 @@
 package com.haji2027.feature.tracking.ui.family
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +28,7 @@ import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Refresh
@@ -45,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,10 +73,14 @@ import com.haji2027.core.designsystem.theme.TypographyButton
 import com.haji2027.core.designsystem.theme.TypographyElderlyBody
 import com.haji2027.core.designsystem.theme.TypographyElderlyTitle
 import com.haji2027.feature.tracking.ui.TrackedPersonItem
+import com.haji2027.feature.tracking.ui.components.decodeQrFromUri
 import com.haji2027.feature.tracking.ui.util.GoogleMapsNavigationHelper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Layar Daftar Anggota Keluarga yang Sedang Dilacak.
@@ -88,9 +97,29 @@ fun TrackedFamilyScreen(
     onBack: () -> Unit,
     onDeletePerson: (targetUserId: String) -> Unit = {},
     onNavigateToCompass: (TrackedPersonItem) -> Unit = {},
+    onClaimQrImage: (qrPayload: String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val qrImagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val decoded = withContext(Dispatchers.IO) { decodeQrFromUri(context, uri) }
+                if (decoded != null) {
+                    onClaimQrImage(decoded)
+                } else {
+                    Toast.makeText(
+                        context,
+                        "Kode QR tidak ditemukan di gambar. Pastikan gambar kode QR terlihat jelas.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
 
     // Muat posisi saat layar dibuka (batch read, di-cache 5 menit). Tidak ada polling otomatis.
     LaunchedEffect(trackedPersons.isNotEmpty()) {
@@ -204,6 +233,19 @@ fun TrackedFamilyScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Pindai QR Keluarga", style = TypographyButton)
                         }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = { qrImagePicker.launch("image/*") },
+                            shape = RoundedCornerShape(HajjDimens.CardCornerRadius),
+                            modifier = Modifier.height(HajjDimens.MinTouchTargetSize)
+                        ) {
+                            Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = PrimaryTrustBlue)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Ambil Gambar QR dari Penyimpanan",
+                                style = TypographyButton.copy(color = PrimaryTrustBlue)
+                            )
+                        }
                     }
                 }
             } else {
@@ -281,6 +323,21 @@ fun TrackedFamilyScreen(
 
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
+                        OutlinedButton(
+                            onClick = { qrImagePicker.launch("image/*") },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(HajjDimens.MinTouchTargetSize),
+                            shape = RoundedCornerShape(HajjDimens.CardCornerRadius)
+                        ) {
+                            Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = AccentHajjGreen)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Ambil Gambar QR dari Penyimpanan",
+                                style = TypographyButton.copy(color = AccentHajjGreen)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
                         OutlinedButton(
                             onClick = onNavigateToScan,
                             modifier = Modifier
